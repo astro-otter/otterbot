@@ -9,6 +9,7 @@ import functools
 import json
 import os
 import re
+import time
 
 import requests
 
@@ -94,12 +95,22 @@ class TNS:
         marker = json.dumps(
             {"tns_id": int(self.bot_id), "type": "bot", "name": self.bot_name}
         )
-        r = self.session.post(
-            self.API + endpoint,
-            headers={"User-Agent": f"tns_marker{marker}"},
-            data={"api_key": self.api_key, "data": json.dumps(query)},
-            timeout=60,
-        )
+        for _ in range(3):
+            r = self.session.post(
+                self.API + endpoint,
+                headers={"User-Agent": f"tns_marker{marker}"},
+                data={"api_key": self.api_key, "data": json.dumps(query)},
+                timeout=60,
+            )
+            # TNS allows a few dozen requests a minute; wait for the window to reset
+            headers = getattr(r, "headers", {}) or {}
+            reset = int(headers.get("x-rate-limit-reset", 60) or 60)
+            if r.status_code == 429:
+                time.sleep(reset + 1)
+                continue
+            if headers.get("x-rate-limit-remaining") == "0":
+                time.sleep(reset + 1)
+            break
         if r.status_code != 200:
             return None
         data = r.json().get("data") or {}
