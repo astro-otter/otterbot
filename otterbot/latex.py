@@ -506,14 +506,20 @@ def body_text(lines: list[tuple[str, int, str]], macros: dict) -> str:
 
 
 def read_paper(src_dir: Path) -> Paper | None:
+    """The paper's text and tables: LaTeX tables, then machine-readable files"""
+    from .datafiles import read_datafiles
+
     src_dir = Path(src_dir).resolve()
+    data_tables, data_text = read_datafiles(src_dir)
     main = find_main_tex(src_dir)
     if main is None:
-        return None
+        if not data_tables:
+            return None
+        return Paper(text="\n".join(data_text), tables=data_tables)
     lines = assemble(main, src_dir)
     macros = find_macros("\n".join(t for _, _, t in lines))
     return Paper(
-        text=body_text(lines, macros),
-        tables=parse_tables(lines, macros),
+        text="\n".join([body_text(lines, macros), *data_text]),
+        tables=parse_tables(lines, macros) + data_tables,
         main_file=main.relative_to(src_dir).as_posix(),
     )
