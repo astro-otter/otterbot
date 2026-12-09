@@ -1,0 +1,6 @@
+work/
+runs/
+eval/
+tests/
+.git/
+**/__pycache__
