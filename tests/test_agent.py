@@ -6,7 +6,7 @@ import pytest
 from otterbot import heuristic
 from otterbot.extract import make_plan, system_prompt, user_message
 from otterbot.ledger import FileLedger, key_for
-from otterbot.llm import BudgetExceeded, JSONModel, ModelRefused
+from otterbot.llm import BudgetExceeded, InvalidOutput, JSONModel, ModelRefused
 from otterbot.plan import TRIAGE_SCHEMA
 from otterbot.resolve import TNS, Resolver, name_variants
 from otterbot.triage import triage, triage_rules
@@ -119,6 +119,13 @@ def test_textindex_finds_quotes_with_locations(paper):
 
 def _model_plan(paper, flag_quote):
     p = heuristic.plan(paper.tables, "AT 2099abc", ["AT2099abc"])
+    for t in p["tables"]:  # a model always names a system
+        for m in t["measurements"]:
+            if m["mag_system"] is None:
+                m["mag_system"] = "AB"
+                if m["unit"] == "mag":
+                    m["mag_system_basis"] = "assumed"
+                    m["mag_system_reason"] = "modern optical photometry"
     p["tables"][0]["flags"]["corr_av"] = {
         "value": True,
         "evidence": {"quote": flag_quote, "location": "ms.tex:1"},
@@ -398,3 +405,30 @@ def test_stated_magnitude_system_needs_a_real_quote(paper):
     assert failed == []
     assert {p["status"] for p in prov} == {"inferred"}
     assert all(p["location"].startswith("ms.tex:") for p in prov)
+
+
+def test_unconstrained_reply_is_validated_and_retried(paper):
+    good = _model_plan(paper, "All photometry is corrected for Galactic extinction.")
+    bad = json.loads(json.dumps(good))
+    del bad["notes"]
+    client = FakeClient([bad, good])
+    m = JSONModel("x", "high", 10**6, client=client)
+    out, warnings, quotes = make_plan(paper, "AT 2099abc", "2099ApJ...1....1X", m)
+    assert quotes == {"verified": 1, "total": 2}
+    first, second = client.requests
+    assert "output_config" in first and "format" not in first["output_config"]
+    assert "JSON schema" in first["system"]
+    retry = second["messages"][-1]["content"]
+    assert "'notes' is a required property" in retry
+
+    client = FakeClient([bad, bad])
+    with pytest.raises(InvalidOutput):
+        make_plan(paper, "T", "B", JSONModel("x", "high", 10**6, client=client))
+
+
+def test_parse_json_accepts_a_fenced_reply():
+    from otterbot.llm import parse_json
+
+    assert parse_json('```json\n{"a": 1}\n```') == {"a": 1}
+    with pytest.raises(ValueError):
+        parse_json("no json here")

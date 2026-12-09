@@ -42,7 +42,9 @@ def user_message(title: str, bibcode: str, text: str, tables) -> tuple[str, bool
 
 def plan_with_model(model, paper, title: str, bibcode: str) -> tuple[dict, list[str]]:
     msg, truncated = user_message(title, bibcode, paper.text, paper.tables)
-    plan = model.ask(system_prompt(), msg, PLAN_SCHEMA, max_tokens=64000)
+    # the plan schema is too large for constrained decoding, so it is validated
+    # after the fact
+    plan = model.ask(system_prompt(), msg, PLAN_SCHEMA, max_tokens=64000, strict=False)
     warnings = ["paper text was truncated for the model"] if truncated else []
     return plan, warnings
 
