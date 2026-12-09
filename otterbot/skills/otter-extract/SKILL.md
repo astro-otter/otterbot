@@ -50,9 +50,9 @@ new in this paper**. Set `use: false`, with a reason, for:
 - `unit`: an astropy unit string (`mJy`, `uJy`, `erg / (s cm2)`, `ct / s`) or
   `mag`. If the header carries a power of ten ("Flux (10^-14 erg s^-1 cm^-2)"),
   set `unit_scale` (1e-14).
-- Magnitude system: every magnitude column gets `mag_system` (`AB` or `Vega`)
-  and a `mag_system_basis` (all four `mag_system*` fields are null for flux
-  columns):
+- Magnitude system: every measurement gets `mag_system`, `AB` or `Vega`. Flux
+  columns give `AB`, which is ignored, and leave the other three `mag_system*`
+  fields null. Every magnitude column also gets a `mag_system_basis`:
   - `text`: the paper states it ("All magnitudes are in the AB system"). Give
     the sentence in `mag_system_evidence`, verbatim, like a flag's evidence.
   - `table`: the table states it, in a header, unit or note ("AB mag", an MRT

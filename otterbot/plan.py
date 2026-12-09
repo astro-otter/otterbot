@@ -73,10 +73,10 @@ _MEASUREMENT = {
             "description": "multiply values by this (e.g. 1e-14 when the header "
             "says 'Flux (10^-14 erg/s/cm^2)'), or null",
         },
-        # the API rejects enum beside a list of types, so spell out the null
         "mag_system": {
-            "anyOf": [{"type": "string", "enum": ["AB", "Vega"]}, {"type": "null"}],
-            "description": "required for magnitudes, null for fluxes",
+            "type": "string",
+            "enum": ["AB", "Vega"],
+            "description": "magnitude system; flux columns give AB, which is ignored",
         },
         "mag_system_basis": {
             "anyOf": [
