@@ -61,7 +61,9 @@ def run_eval(
     ads = ADS(settings.ads_token) if settings.ads_token else None
     papers = case_papers(cases, ads)
     out.mkdir(parents=True, exist_ok=True)
-    triage_out = {}
+    # a rerun of some cases adds to (or replaces) their answers, keeping the rest
+    triage_path = out / "triage.json"
+    triage_out = json.loads(triage_path.read_text()) if triage_path.exists() else {}
     positives = {c["id"] for c in cases["positives"]}
 
     for cid, p in papers.items():
@@ -115,4 +117,4 @@ def run_eval(
             report.rows_built if report else 0,
         )
 
-    (out / "triage.json").write_text(json.dumps(triage_out, indent=1))
+    triage_path.write_text(json.dumps(triage_out, indent=1))
