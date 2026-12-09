@@ -271,3 +271,10 @@ def test_tns_resolve():
     assert tns.resolve("ZTF99aaaaaaa")["default_name"] == "2099abc"
     assert session.calls[1][0] == "search"
     assert tns.resolve("ASASSN-14li") is None
+
+
+def test_jsonmodel_sends_workspace_header(monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test")
+    m = JSONModel("x", "low", 100, workspace_id="wrkspc_test")
+    assert m.client.default_headers["anthropic-workspace-id"] == "wrkspc_test"
+    assert "anthropic-workspace-id" not in JSONModel("x", "low", 100).client.default_headers

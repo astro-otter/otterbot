@@ -33,11 +33,20 @@ class Usage:
 class JSONModel:
     """ask(system, user, schema) -> dict, using Claude structured outputs"""
 
-    def __init__(self, model: str, effort: str, max_run_tokens: int, client=None):
+    def __init__(
+        self,
+        model: str,
+        effort: str,
+        max_run_tokens: int,
+        client=None,
+        workspace_id: str | None = None,
+    ):
         if client is None:
             import anthropic
 
-            client = anthropic.Anthropic()
+            # an API key not scoped to a workspace must name one on every request
+            headers = {"anthropic-workspace-id": workspace_id} if workspace_id else None
+            client = anthropic.Anthropic(default_headers=headers)
         self.client = client
         self.model = model
         self.effort = effort

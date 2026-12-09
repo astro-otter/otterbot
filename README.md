@@ -59,6 +59,7 @@ All settings come from environment variables (`otterbot/config.py`):
 |---|---|---|
 | `ADS_DEV_KEY` | (required) | NASA ADS API token |
 | `ANTHROPIC_API_KEY` | | Claude API key; not needed with `--no-model` |
+| `ANTHROPIC_WORKSPACE_ID` | | workspace to bill (`wrkspc_...`); required when the API key is not scoped to a workspace |
 | `TNS_BOT_ID`, `TNS_BOT_NAME`, `TNS_API_KEY` | | TNS bot credentials for name resolution; without them only OTTER is searched |
 | `OTTER_URL` | `https://otter.idies.jhu.edu/api` | OTTER database (in the cluster: the otterdb service) |
 | `OTTER_USERNAME` | `user-guest` | set to the vetting user for uploads |

@@ -26,11 +26,17 @@ def _models(settings: Settings, use_model: bool):
     from .llm import JSONModel
 
     extract = JSONModel(
-        settings.extract_model, settings.extract_effort, settings.max_run_tokens
+        settings.extract_model,
+        settings.extract_effort,
+        settings.max_run_tokens,
+        workspace_id=settings.anthropic_workspace_id,
     )
     # share one budget across both models
     triage = JSONModel(
-        settings.triage_model, settings.triage_effort, settings.max_run_tokens
+        settings.triage_model,
+        settings.triage_effort,
+        settings.max_run_tokens,
+        workspace_id=settings.anthropic_workspace_id,
     )
     triage.usage = extract.usage
     return extract, triage

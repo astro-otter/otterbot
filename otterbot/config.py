@@ -36,6 +36,10 @@ class Settings:
     triage_effort: str = field(
         default_factory=lambda: _env("OTTERBOT_TRIAGE_EFFORT", "low")
     )
+    # needed when the API key is not scoped to a workspace
+    anthropic_workspace_id: str | None = field(
+        default_factory=lambda: _env("ANTHROPIC_WORKSPACE_ID")
+    )
     # stop calling the model once a run has used this many tokens
     max_run_tokens: int = field(
         default_factory=lambda: int(_env("OTTERBOT_MAX_RUN_TOKENS", "5000000"))
