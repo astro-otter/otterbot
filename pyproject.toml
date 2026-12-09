@@ -8,11 +8,13 @@ version = "0.0.1"
 description = "Automated ingestion of published transient photometry into OTTER"
 requires-python = ">=3.10"
 dependencies = [
+  "anthropic>=0.75",
   "astro-otter",
   "astropy",
   "numpy",
   "pandas",
   "pyyaml",
+  "requests",
 ]
 
 [project.optional-dependencies]
@@ -20,6 +22,9 @@ dev = ["pytest", "ruff"]
 
 [tool.setuptools.packages.find]
 include = ["otterbot*"]
+
+[tool.setuptools.package-data]
+otterbot = ["skills/*/SKILL.md"]
 
 [tool.ruff]
 line-length = 88
