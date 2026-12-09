@@ -248,3 +248,14 @@ def test_uvot_band_wavelengths():
         assert key == f"{raw}_UVOT"
         assert band_wavelength_nm(key, "UVOT") == band_wavelength_nm(raw, "UVOT")
         assert band_wavelength_nm(key) is not None
+
+
+def test_coordinates_in_astronomical_notation():
+    from otterbot.build import _parse_coord
+
+    # the forms CNSS J0019+00's paper uses, after LaTeX cleaning
+    assert clean(r"$+00^\circ35'27''$") == "+00°35'27''"
+    sc = _parse_coord("00h19m47s.3", "+00°35'27''")
+    assert abs(sc.ra.deg - 4.94708) < 1e-4 and abs(sc.dec.deg - 0.59083) < 1e-4
+    sc = _parse_coord("00:19:47.33", "+00°35'26''.81")
+    assert abs(sc.dec.deg - 0.590781) < 1e-5

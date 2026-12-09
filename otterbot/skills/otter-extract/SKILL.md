@@ -95,7 +95,8 @@ and location are null. Never guess; a missing answer is better than a wrong one.
 
 List every transient with photometry in the used tables: its name as the paper
 writes it, aliases (TNS, survey and catalog names), and, when stated in the
-paper, RA/Dec (as written), redshift, classification (e.g. `TDE`, `SN Ia`,
+paper, RA/Dec (J2000, written as `hh:mm:ss.ss` / `+dd:mm:ss.s` or decimal
+degrees, whatever form the paper uses), redshift, classification (e.g. `TDE`, `SN Ia`,
 `SN IIb`, `GRB`) and discovery date (ISO). Each stated value needs a verbatim
 `quote` and `location` like the flags; leave a value null if the paper does not
 give it.

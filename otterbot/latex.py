@@ -239,6 +239,10 @@ def clean(s: str) -> str:
     s = s.replace("+ +", "+").replace("++", "+")
     # footnote superscripts without digits: ^{\dagger*}, ^a, ^{b,c}
     s = re.sub(r"\^\{[^{}0-9]*\}", "", s)
+    # degree and prime signs, before other superscripts are dropped
+    s = re.sub(r"\^?\{?\\circ\}?", "°", s)
+    s = re.sub(r"\^?\{?\\prime\\prime\}?", "''", s)
+    s = re.sub(r"\^?\{?\\prime\}?", "'", s)
     s = re.sub(r"\^(\\[A-Za-z]+|[a-zA-Z*])", "", s)
     for c in _DROP_CMDS:
         s = re.sub(r"\\" + c + r"\*?\s*(\[[^\]]*\])?\s*\{[^{}]*\}", "", s)

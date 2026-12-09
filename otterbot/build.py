@@ -464,7 +464,9 @@ def _document(obj, meta, chunks, bibcode, resolve, first_author):
             }
         )
     if not coords:
-        return None, ["no coordinates: name not resolved and none in the paper"]
+        return None, problems + [
+            "no coordinates: name not resolved, none usable in the paper"
+        ]
 
     default_name = resolved["default_name"] if resolved else obj
     aliases = {default_name, obj, *names, *((resolved or {}).get("aliases") or [])}
@@ -505,6 +507,9 @@ def _parse_coord(ra, dec) -> SkyCoord:
     ra, dec = str(ra).strip(), str(dec).strip()
     # LaTeX writes a minus as -- or $-$; text may carry a Unicode minus or dash
     dec = re.sub(r"^(--|−|–|—)", "-", dec.replace("$", ""))
+    # "47s.3" and "26''.8" put the decimal after the unit: make them "47.3s"
+    ra, dec = (re.sub(r"(\d)([hms°'\"″′]+)\.(\d+)", r"\1.\3\2", x) for x in (ra, dec))
+    dec = dec.replace("''", '"')
     if re.fullmatch(r"[-+]?\d+(\.\d+)?", ra) and re.fullmatch(r"[-+]?\d+(\.\d+)?", dec):
         return SkyCoord(float(ra), float(dec), unit="deg")
     for c in "hmsd°'\"′″":

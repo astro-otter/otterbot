@@ -197,8 +197,15 @@ _OBJECT = {
     "properties": {
         "name": {"type": "string"},
         "aliases": {"type": "array", "items": {"type": "string"}},
-        "ra": {"type": ["string", "null"], "description": "as written in the paper"},
-        "dec": {"type": ["string", "null"]},
+        "ra": {
+            "type": ["string", "null"],
+            "description": "J2000 RA as hh:mm:ss.ss or decimal degrees, rewritten "
+            "from the paper's form; the quote keeps the original",
+        },
+        "dec": {
+            "type": ["string", "null"],
+            "description": "J2000 Dec as +dd:mm:ss.s or decimal degrees",
+        },
         "coord_evidence": _EVIDENCE,
         "redshift": {"type": ["number", "null"]},
         "redshift_evidence": _EVIDENCE,
