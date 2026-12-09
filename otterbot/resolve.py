@@ -76,9 +76,9 @@ def _from_otter(doc: dict, matched: str) -> dict:
 
 
 class TNS:
-    """Minimal client for the TNS get/object API, using the bot credentials"""
+    """Minimal client for the TNS search and object APIs, using bot credentials"""
 
-    URL = "https://www.wis-tns.org/api/get/object"
+    API = "https://www.wis-tns.org/api/get/"
 
     def __init__(self, bot_id=None, bot_name=None, api_key=None, session=None):
         self.bot_id = bot_id or os.environ.get("TNS_BOT_ID")
@@ -90,23 +90,34 @@ class TNS:
     def available(self) -> bool:
         return bool(self.bot_id and self.bot_name and self.api_key)
 
-    def resolve(self, name: str) -> dict | None:
-        m = _TNS.match(name.replace(" ", ""))
-        if not m or not self.available:
-            return None
+    def _post(self, endpoint: str, query: dict):
         marker = json.dumps(
             {"tns_id": int(self.bot_id), "type": "bot", "name": self.bot_name}
         )
         r = self.session.post(
-            self.URL,
+            self.API + endpoint,
             headers={"User-Agent": f"tns_marker{marker}"},
-            data={"api_key": self.api_key, "data": json.dumps({"objname": m.group(1)})},
+            data={"api_key": self.api_key, "data": json.dumps(query)},
             timeout=60,
         )
         if r.status_code != 200:
             return None
-        reply = r.json().get("data") or {}
-        reply = reply.get("reply", reply)
+        data = r.json().get("data") or {}
+        return data.get("reply", data) if isinstance(data, dict) else data
+
+    def resolve(self, name: str) -> dict | None:
+        """Look up a TNS name (2018hyz, AT 2018hyz) or a survey name (ASASSN-18jd)"""
+        if not self.available:
+            return None
+        m = _TNS.match(name.replace(" ", ""))
+        if m:
+            objname = m.group(1)
+        else:
+            hits = self._post("search", {"internal_name": name.strip()})
+            if not hits or len(hits) != 1:  # unknown, or ambiguous
+                return None
+            objname = hits[0]["objname"]
+        reply = self._post("object", {"objname": objname})
         if not reply or "radeg" not in reply:
             return None
         prefix = reply.get("name_prefix") or "AT"

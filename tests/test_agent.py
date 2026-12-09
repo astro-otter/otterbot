@@ -229,30 +229,45 @@ def test_resolver_prefers_otter_and_caches():
     assert r("AT 2099zzz") is None
 
 
-class FakeResponse:
-    status_code = 200
+OBJECT_REPLY = {
+    "objname": "2099abc",
+    "name_prefix": "TDE",
+    "radeg": 10.5,
+    "decdeg": -20.25,
+    "internal_names": "ZTF99aaaaaaa, ATLAS99abc",
+}
 
-    def json(self):
-        return {
-            "data": {
-                "reply": {
-                    "objname": "2099abc",
-                    "name_prefix": "TDE",
-                    "radeg": 10.5,
-                    "decdeg": -20.25,
-                    "internal_names": "ZTF99aaaaaaa, ATLAS99abc",
-                }
-            }
-        }
+
+class FakeTNSSession:
+    """search knows one survey name; object knows one object"""
+
+    def __init__(self):
+        self.calls = []
+
+    def post(self, url, **kw):
+        query = json.loads(kw["data"]["data"])
+        self.calls.append((url.rsplit("/", 1)[1], query, kw["headers"]))
+        if url.endswith("search"):
+            hits = (
+                [{"objname": "2099abc"}]
+                if query["internal_name"] == "ZTF99aaaaaaa"
+                else []
+            )
+            reply = hits
+        else:
+            reply = OBJECT_REPLY if query["objname"] == "2099abc" else {}
+        return SimpleNamespace(status_code=200, json=lambda: {"data": {"reply": reply}})
 
 
 def test_tns_resolve():
-    calls = []
-    session = SimpleNamespace(post=lambda url, **kw: calls.append(kw) or FakeResponse())
+    session = FakeTNSSession()
     tns = TNS(bot_id="1", bot_name="otterbot", api_key="k", session=session)
     out = tns.resolve("AT 2099abc")
     assert out["default_name"] == "2099abc"
     assert out["aliases"] == ["TDE2099abc", "ZTF99aaaaaaa", "ATLAS99abc"]
-    assert json.loads(calls[0]["data"]["data"]) == {"objname": "2099abc"}
-    assert calls[0]["headers"]["User-Agent"].startswith("tns_marker")
+    assert session.calls[0][:2] == ("object", {"objname": "2099abc"})
+    assert session.calls[0][2]["User-Agent"].startswith("tns_marker")
+    # survey names go through the search API first
+    assert tns.resolve("ZTF99aaaaaaa")["default_name"] == "2099abc"
+    assert session.calls[1][0] == "search"
     assert tns.resolve("ASASSN-14li") is None
