@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 import requests
 
 API = "https://api.adsabs.harvard.edu/v1/search"
-FIELDS = "bibcode,identifier,title,abstract,property,data,doctype,entdate,pub,doi"
+FIELDS = "bibcode,first_author,identifier,title,abstract,property,data,doctype,entdate,pub,doi"
 
 # Broad on purpose: triage decides what is in scope, discovery should not miss.
 TRANSIENT_TERMS = (
@@ -32,6 +32,7 @@ class Paper:
     entdate: str | None = None
     pub: str | None = None
     doi: str | None = None
+    first_author: str | None = None
 
 
 def _paper(doc: dict) -> Paper:
@@ -46,6 +47,7 @@ def _paper(doc: dict) -> Paper:
         entdate=doc.get("entdate"),
         pub=doc.get("pub"),
         doi=(doc.get("doi") or [None])[0],
+        first_author=doc.get("first_author"),
     )
 
 
