@@ -42,8 +42,9 @@ new in this paper**. Set `use: false`, with a reason, for:
   `offset` when one epoch applies to the whole table (`date_offset_mjd` is its
   MJD); `column` when each row's reference date is in a column
   (`date_reference_column`, e.g. a "Discovery" column); `discovery` when each
-  object's phase counts from its own discovery date (give `discovery_date` for
-  every object). In every case `date_offset_evidence` must quote the sentence
+  object's phase counts from its own discovery date. Give `discovery_date` for
+  each object whose discovery date the paper states; when it does not, the date
+  is looked up in TNS (or OTTER), so use the table anyway. In every case `date_offset_evidence` must quote the sentence
   that defines the reference (e.g. "phases are relative to the discovery on MJD
   58600.1", "δt is the time since discovery"). If the reference epoch is not
   stated, do not use the table. Otherwise use `offset` for the non-phase
@@ -83,6 +84,9 @@ new in this paper**. Set `use: false`, with a reason, for:
   (shown as `[group: ...]`) name the object of the rows below.
 - `telescope` / `instrument` (or their columns) when the table or text says.
 - `upper_limit_sigma`: the significance of upper limits if stated (e.g. 3).
+- `all_upper_limits`: true for a column whose values are all upper limits
+  although the cells have no `<` (a table of limits, "3σ upper limits on the
+  flux"); otherwise false, and `<` / `>` in a cell marks a limit.
   Column indices are 0-based, as listed after `columns:`.
 
 ## Corrections (flags)

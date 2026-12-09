@@ -21,7 +21,7 @@ from .config import VERSION
 from .filters import band_wavelength_nm, normalize_band, radio_filter_key
 from .latex import Table
 from .plan import FLAG_KEYS
-from .values import parse_date, parse_measurement
+from .values import is_missing, parse_date, parse_measurement
 
 EXTRACTOR = f"otterbot {VERSION}"
 _THIS_WORK = re.compile(r"^(this (work|paper|study)|tw|present work|new)$", re.I)
@@ -51,6 +51,7 @@ class Row:
     table_id: str
     extra_errors: bool = False
     year_carried: bool = False
+    reference_source: str | None = None
 
 
 @dataclass
@@ -183,7 +184,8 @@ class _Dates:
 
     def __init__(self, tp: dict, discovery_mjd):
         self.tp = tp
-        self.discovery_mjd = discovery_mjd or (lambda obj: None)
+        self.discovery_mjd = discovery_mjd or (lambda obj: (None, None))
+        self.reference_source = None
         self.last_year = {}
         self.year_carried = False
 
@@ -196,7 +198,7 @@ class _Dates:
             if ref == "column":
                 offset = _reference_mjd(_cell(row, tp.get("date_reference_column")))
             elif ref == "discovery":
-                offset = self.discovery_mjd(obj)
+                offset, self.reference_source = self.discovery_mjd(obj)
             if offset is None:
                 return None, "no reference epoch"
         year = re.search(r"\b(1[89]|20)\d\d\b", cell)
@@ -254,7 +256,7 @@ def table_rows(
             cell = _cell(row, spec["value_column"])
             m = parse_measurement(cell)
             if m is None or m.value is None:
-                if cell and m is None:  # empty cells are bands not observed
+                if m is None and not is_missing(cell):  # else: not observed
                     report.rows_skipped["unparsed value"] += 1
                 continue
             date_col = spec.get("date_column")
@@ -268,17 +270,22 @@ def table_rows(
                 e = parse_measurement(_cell(row, spec["error_column"]))
                 if e is not None and e.value is not None and m.err is None:
                     m.err = abs(e.value)
-            key, alias = _filter_for(spec, row, inst)
+            # the telescope helps name a band: Swift "W1" is UVW1, not WISE W1
+            hint = " ".join(x for x in (inst, tel) if x) or None
+            key, alias = _filter_for(spec, row, hint)
             if key is None:
                 report.rows_skipped[alias] += 1
                 continue
             raw_units, scale, system = _unit(spec)
             is_mag = raw_units == "mag"
             if is_mag:
-                band = normalize_band(alias["filter_name"], inst) or ""
+                band = normalize_band(alias["filter_name"], hint) or ""
                 system = system or _DEFAULT_SYSTEM.get(band)
                 raw_units = "vega" if system == "Vega" else "mag(AB)"
-            upper = m.lowerlimit if is_mag else m.upperlimit
+            # a faint magnitude limit is written '>', a flux limit '<'
+            upper = (m.lowerlimit if is_mag else m.upperlimit) or bool(
+                spec.get("all_upper_limits")
+            )
             yield Row(
                 obj=obj.strip(),
                 obs_type=spec["obs_type"],
@@ -294,6 +301,7 @@ def table_rows(
                 table_id=t.id,
                 extra_errors=bool(m.extra_errors),
                 year_carried=dates.year_carried,
+                reference_source=dates.reference_source,
             )
 
 
@@ -331,7 +339,11 @@ def _dataset_provenance(t: Table, tp: dict, rows: list[Row]) -> list[dict]:
                 f"{tp.get('date_reference_column')} of the same row"
             )
         else:
-            how = f"column {tp['date_column']} (days) + each object's discovery date"
+            sources = sorted({r.reference_source for r in rows if r.reference_source})
+            how = (
+                f"column {tp['date_column']} (days) + the object's discovery date"
+                f" (from {', '.join(sources) or 'the paper'})"
+            )
         prov.append(
             {
                 "field": "date",
@@ -369,6 +381,20 @@ def _dataset_provenance(t: Table, tp: dict, rows: list[Row]) -> list[dict]:
         )
     if any(r.raw_units in ("mag(AB)", "vega") for r in rows):
         prov += _mag_system_provenance(tp, where)
+    limit_cols = [
+        m["value_column"] for m in tp["measurements"] if m.get("all_upper_limits")
+    ]
+    if limit_cols:
+        prov.append(
+            {
+                "field": "upperlimit",
+                "status": "derived",
+                "source": where,
+                "method": f"every value in column(s) {', '.join(map(str, limit_cols))} "
+                "is an upper limit, as the table states, though its cells have no '<'",
+                "extractor": EXTRACTOR,
+            }
+        )
     if any(r.extra_errors for r in rows):
         prov.append(
             {
@@ -453,9 +479,19 @@ def build_documents(
     default_obj = next(iter(objects)) if len(objects) == 1 else None
 
     def discovery_mjd(obj):
+        """(MJD, source) of obj's discovery: the paper's date, else TNS or OTTER"""
         meta = objects.get(obj) or _match_object(obj, objects)
         date = (meta or {}).get("discovery_date")
-        return parse_date(date, "iso") if date else None
+        mjd = parse_date(date, "iso") if date else None
+        if mjd is not None:
+            return mjd, "the paper"
+        for name in [obj] + ((meta or {}).get("aliases") or []):
+            found = resolve(name) if resolve else None
+            if found and found.get("discovery_mjd") is not None:
+                return found["discovery_mjd"], ", ".join(
+                    found.get("discovery_reference") or ["TNS"]
+                )
+        return None, None
 
     per_obj = defaultdict(list)  # obj -> [(table, plan, rows)]
     for tp in plan.get("tables", []):

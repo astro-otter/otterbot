@@ -259,3 +259,25 @@ def test_coordinates_in_astronomical_notation():
     assert abs(sc.ra.deg - 4.94708) < 1e-4 and abs(sc.dec.deg - 0.59083) < 1e-4
     sc = _parse_coord("00:19:47.33", "+00°35'26''.81")
     assert abs(sc.dec.deg - 0.590781) < 1e-5
+
+
+def test_swift_band_names_with_telescope_hint():
+    from otterbot.filters import band_wavelength_nm
+
+    assert normalize_band("W1", "Swift") == "UVW1"
+    assert normalize_band("M2", "Swift UVOT") == "UVM2"
+    assert normalize_band("U", "Swift") == "U_UVOT"
+    assert normalize_band("W1", "WISE") == "W1"
+    assert normalize_band("W1") == "W1"
+    assert band_wavelength_nm("W2", "Swift") < 300
+
+
+def test_wavelengths_follow_otter_except_wise():
+    from otter.util import FILTER_MAP_WAVE
+
+    from otterbot.filters import band_wavelength_nm
+
+    assert band_wavelength_nm("UVW2", "Swift") == FILTER_MAP_WAVE["UVW2"]
+    assert band_wavelength_nm("W2", "Swift") == FILTER_MAP_WAVE["UVW2"]
+    assert band_wavelength_nm("I") == FILTER_MAP_WAVE["I"]
+    assert band_wavelength_nm("W2", "WISE") > 4000  # WISE W2, not OTTER's UVW2

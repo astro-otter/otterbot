@@ -173,3 +173,32 @@ def test_per_measurement_date_column(tmp_path):
 def test_value_with_two_error_terms():
     m = parse_measurement("552±28±11.04")
     assert (m.value, m.err, m.extra_errors) == (552.0, 28.0, (11.04,))
+
+
+def test_phase_from_discovery_date_looked_up_in_tns(tmp_path):
+    paper = _paper(tmp_path, PAIRED)
+    plan, t = _paired_plan(paper)
+    for o in plan["objects"]:
+        o["discovery_date"] = None  # the paper does not give them
+    t.update(
+        measurements=[_radio(4, 1.367)],
+        date_column=5,
+        date_format="phase",
+        phase_reference="discovery",
+    )
+
+    def resolve(name):
+        return _resolve(name) | {
+            "discovery_mjd": 58000.25,
+            "discovery_reference": ["TNS"],
+        }
+
+    docs, report = build_documents(paper.tables, plan, "2099ApJ...1....1X", resolve)
+    got = {d["name"]["default_name"]: _rows(d) for d in docs}
+    assert got == {"J0111": [(58100.25, 3.4)], "J0936": [(58010.75, 3.7)]}
+    methods = [p.get("method", "") for p in docs[0]["photometry"][0]["provenance"]]
+    assert any("discovery date (from TNS)" in m for m in methods)
+
+    # without a discovery date anywhere, the rows are skipped and reported
+    docs, report = build_documents(paper.tables, plan, "2099ApJ...1....1X", _resolve)
+    assert report.rows_skipped["no reference epoch"] == 2

@@ -30,6 +30,11 @@ class Measurement:
 _MISSING = {"", "-", "--", "---", "…", "...", "n/a", "na", "nan", "null", "–", "—"}
 
 
+def is_missing(cell: str | None) -> bool:
+    """True for an empty cell or a 'no data' marker such as -- or n/a"""
+    return cell is None or cell.strip().lower() in _MISSING
+
+
 def _to_float(s: str) -> float | None:
     s = s.replace("−", "-").strip()
     m = re.fullmatch(_SCI, s)

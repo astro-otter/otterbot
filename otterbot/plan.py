@@ -99,6 +99,11 @@ _MEASUREMENT = {
             "'assumed', why this system fits the filter and telescope",
         },
         "obs_type": {"type": "string", "enum": ["uvoir", "radio", "xray"]},
+        "all_upper_limits": {
+            "type": "boolean",
+            "description": "true when every value in the column is an upper limit "
+            "although its cells carry no '<' (e.g. a table of 3-sigma limits)",
+        },
     },
     "required": [
         "value_column",
@@ -116,6 +121,7 @@ _MEASUREMENT = {
         "mag_system_evidence",
         "mag_system_reason",
         "obs_type",
+        "all_upper_limits",
     ],
     "additionalProperties": False,
 }

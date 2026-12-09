@@ -34,7 +34,8 @@ FOR t IN transients
   FILTER t.name.default_name IN @names
       OR LENGTH(INTERSECTION(t.name.alias[*].value, @names)) > 0
   LIMIT 1
-  RETURN {name: t.name, coordinate: t.coordinate, _key: t._key}
+  RETURN {name: t.name, coordinate: t.coordinate, date_reference: t.date_reference,
+          _key: t._key}
 """
 
 
@@ -74,9 +75,39 @@ def _from_otter(doc: dict, matched: str) -> dict:
         "reference": ref if isinstance(ref, list) else [ref],
         "in_otter": True,
         "otter_key": doc.get("_key"),
+        **_otter_discovery(doc.get("date_reference") or []),
         "source": "OTTER",
         "matched_name": matched,
     }
+
+
+def _mjd(value, fmt: str = "iso") -> float | None:
+    from astropy.time import Time
+
+    try:
+        if fmt.lower() == "mjd":
+            return float(value)
+        return float(Time(str(value).strip().replace(" ", "T"), format="isot").mjd)
+    except (ValueError, TypeError):
+        try:
+            return float(Time(str(value).strip(), format=fmt.lower()).mjd)
+        except (ValueError, TypeError):
+            return None
+
+
+def _otter_discovery(dates: list[dict]) -> dict:
+    """The default discovery date of an OTTER object, if it has one"""
+    disc = [d for d in dates if d.get("date_type") == "discovery"]
+    disc.sort(key=lambda d: not d.get("default"))
+    for d in disc:
+        mjd = _mjd(d.get("value"), d.get("date_format") or "iso")
+        if mjd is not None:
+            ref = d.get("reference") or ["OTTER"]
+            return {
+                "discovery_mjd": mjd,
+                "discovery_reference": ref if isinstance(ref, list) else [ref],
+            }
+    return {}
 
 
 class TNS:
@@ -156,4 +187,6 @@ class TNS:
             "in_otter": False,
             "source": "TNS",
             "matched_name": name,
+            "discovery_mjd": _mjd(reply.get("discoverydate")),
+            "discovery_reference": ["TNS"],
         }

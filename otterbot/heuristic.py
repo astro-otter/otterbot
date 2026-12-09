@@ -267,6 +267,7 @@ def plan_table(t: Table, default_object: str | None) -> dict:
         return base
     for m in good:
         m["date_column"] = None
+        m["all_upper_limits"] = False
         # a system named in the header or caption; otherwise the builder assumes
         stated = m["mag_system"] is not None
         m["mag_system_basis"] = "table" if stated else None

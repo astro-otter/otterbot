@@ -73,6 +73,13 @@ python -m otterbot.evaluation.score --pred <run> --json report.json
   OTTER. Their values are compared as-is.
 - Correction flags in gold are often `None` (unknown). The number of scored
   flags is small, especially `corr_k` and `corr_s`.
+- `2024ApJ.974..241A`: gold labels the VAST limits (ASKAP, about 888 MHz) as
+  VLASS at 3 GHz, so about 50 correct predictions at 887.5 MHz go unmatched.
+- `2020ApJ.903..116A`: gold rounds MJDs to whole days (57152 for "2015 May
+  10.53"), so dates within the 0.5 d match window score as not exact.
+- Gold sets every `corr_*` flag of radio photometry to False by convention. The
+  extractor answers only what a paper states, so radio flags lower its coverage
+  without being wrong.
 
 ## Producing a run
 
