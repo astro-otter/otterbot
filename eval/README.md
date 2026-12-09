@@ -1,0 +1,75 @@
+# Evaluation set
+
+Measures how well otterbot finds papers (triage) and extracts their data, against
+data curated into OTTER by hand. Every pipeline change is scored against this set,
+and these numbers decide when human vetting can relax to spot checks.
+
+## Contents
+
+- `cases.yaml`: the cases.
+  - **28 positives**: refereed papers published 2019–2025 with hand-curated OTTER
+    photometry. They cover radio, X-ray, UV/optical/IR and multi-wavelength data,
+    single objects, and samples of 6–44 objects.
+  - **8 negatives**: theory, review, methods, archival reanalysis, spectra-only,
+    software, and non-transient papers.
+  - Each case has four triage labels: `transient`, `observational`, `new_data`
+    and `photometry`.
+  - The negatives' labels were assigned from their abstracts. They are marked
+    `reviewed: false` until a person confirms them.
+- `gold/<case id>/<object>.json`: a frozen snapshot of the OTTER content that
+  cites each positive's bibcode. Each file is `{"identity": ..., "otter": ...}`.
+  The identity holds the object's default name, aliases and default coordinate;
+  the scorer uses it to match predicted objects to gold.
+
+## Commands
+
+Refreeze gold. Do this only on purpose, because it changes the baseline:
+
+```bash
+python -m otterbot.evaluation.gold --force
+```
+
+Score a run. Predictions are OTTER JSON documents in `<run>/<case id>/*.json`.
+Two files are optional: `<run>/triage.json` with triage labels per case, and
+`<run>/<case id>/quote_checks.json` with quote verification results.
+
+```bash
+python -m otterbot.evaluation.score --pred <run> --json report.json
+```
+
+## What is scored
+
+- **Objects:** matched by position (within 3″) or by normalized name or alias.
+- **Photometry rows:** matched within the same object and observation type, on a
+  filter with the same effective wavelength (within 5%; 25% for X-ray), at the
+  closest date within 0.5 days.
+  - Reported:
+    - Row recall against gold.
+    - "Extra" rows. Gold can be incomplete, so these are reported but not
+      counted against the run.
+    - Value and error accuracy. Values are converted to uJy or erg/s/cm² first;
+      magnitudes must agree within 0.02 mag.
+    - Whether dates are exact (within 0.01 d).
+    - Magnitude system (AB vs Vega).
+    - Upper limits.
+  - Rows in different magnitude systems are counted as incomparable rather than
+    wrong.
+- **Correction flags** (`corr_*`): scored only where gold says True or False.
+  An unknown prediction counts as an abstention, so each flag has both a
+  coverage and an accuracy.
+- **Metadata:** coordinate (within 1″), redshift (within 5e-4), classification
+  root, and discovery date (within 1 day).
+- **Provenance:** the share of entries that have provenance; whether inferred
+  items quote the paper and derived items give a method; and the share of quotes
+  verified, when `quote_checks.json` is present.
+- **Triage:** precision and recall for each label, and for "in scope" (all four
+  labels true).
+
+## Known gold caveats
+
+- OTTER may hold only part of a paper's data, so treat recall as a lower bound on
+  quality and look at the extra rows by hand.
+- Three photometry datasets for `2019MNRAS.490.2799D` have no `raw_units` in
+  OTTER. Their values are compared as-is.
+- Correction flags in gold are often `None` (unknown). The number of scored
+  flags is small, especially `corr_k` and `corr_s`.
