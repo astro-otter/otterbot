@@ -113,28 +113,38 @@ def normalize_band(name: str, instrument: str | None = None) -> str | None:
             s = s[len(p) :].lstrip("-:.")
             low = s.lower()
             break
+    # Swift/UVOT names collide with others: W1/W2 are also WISE bands, and
+    # UVOT u/b/v differ from Johnson U/B/V
+    uvot = bool(instrument) and re.search(r"uvot|swift", instrument, re.I)
+    if uvot and low in ("w1", "w2", "m2"):
+        return "UV" + low.upper()
+    if uvot and low in ("u", "b", "v"):
+        return low.upper() + "_UVOT"
     if low in _ALIASES:
         return _ALIASES[low]
     if s in _BANDS:
-        # Swift UVOT u/b/v differ from Johnson
-        if (
-            instrument
-            and "uvot" in instrument.lower()
-            and s in ("U", "B", "V", "u", "b", "v")
-        ):
-            return s.upper() + "_UVOT"
         return s
     if s.upper() in ("U", "B", "V", "R", "I", "J", "H", "K") and len(s) == 1:
-        if instrument and "uvot" in instrument.lower() and s.upper() in "UBV":
-            return s.upper() + "_UVOT"
         return s.upper()
     return None
 
 
+# keys whose meaning differs between the tables: OTTER's W1/W2 are Swift UVW1/
+# UVW2, here they are WISE
+_NOT_OTTER = {"W1", "W2"}
+
+
 def band_wavelength_nm(name: str, instrument: str | None = None) -> float | None:
+    """Effective wavelength, from OTTER's own filter table where it has the band"""
+    from otter.util import FILTER_MAP_WAVE
+
     # a name that is already normalized ("U_UVOT") does not normalize again
     key = normalize_band(name, instrument) or (name if name in _BANDS else None)
-    return _BANDS.get(key) if key else None
+    if key is None:
+        return None
+    if key in FILTER_MAP_WAVE and key not in _NOT_OTTER:
+        return float(FILTER_MAP_WAVE[key])
+    return _BANDS.get(key)
 
 
 def radio_filter_key(freq_ghz: float) -> str:
