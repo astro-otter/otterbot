@@ -127,7 +127,8 @@ containers.
 2. In ArangoDB, create the `otterbot_ledger` collection and give the vetting
    user read/write access to it.
 3. In the chart's `values.yaml`, set `secret.anthropic_api_key` and the
-   `secret.tns_*` keys, then set `otterbot.enabled: true`. `otterbot.schedule`
+   `secret.tns_*` keys (and `otterbot.anthropicWorkspaceId` if the API key is
+   not scoped to a workspace), then set `otterbot.enabled: true`. `otterbot.schedule`
    sets the cadence (cron syntax; default `"0 6 * * 1"`, Mondays at 06:00), and
    `otterbot.env` passes any setting from the table above.
 4. `helm upgrade`. To start a run by hand:
