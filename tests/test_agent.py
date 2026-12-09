@@ -277,4 +277,36 @@ def test_jsonmodel_sends_workspace_header(monkeypatch):
     monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test")
     m = JSONModel("x", "low", 100, workspace_id="wrkspc_test")
     assert m.client.default_headers["anthropic-workspace-id"] == "wrkspc_test"
-    assert "anthropic-workspace-id" not in JSONModel("x", "low", 100).client.default_headers
+    assert (
+        "anthropic-workspace-id"
+        not in JSONModel("x", "low", 100).client.default_headers
+    )
+
+
+def test_schemas_avoid_patterns_the_api_rejects():
+    """Structured outputs reject enum beside a type list, and constraints it ignores"""
+    from otterbot.plan import PLAN_SCHEMA, TRIAGE_SCHEMA
+
+    bad = []
+
+    def walk(node, path):
+        if isinstance(node, dict):
+            if "enum" in node and isinstance(node.get("type"), list):
+                bad.append(f"{path}: enum with a type list")
+            if (
+                node.get("type") == "object"
+                and node.get("additionalProperties") is not False
+            ):
+                bad.append(f"{path}: object without additionalProperties: false")
+            for k in ("minimum", "maximum", "minLength", "maxLength", "multipleOf"):
+                if k in node:
+                    bad.append(f"{path}: {k}")
+            for k, v in node.items():
+                walk(v, f"{path}.{k}")
+        elif isinstance(node, list):
+            for i, v in enumerate(node):
+                walk(v, f"{path}[{i}]")
+
+    walk(PLAN_SCHEMA, "plan")
+    walk(TRIAGE_SCHEMA, "triage")
+    assert bad == []
