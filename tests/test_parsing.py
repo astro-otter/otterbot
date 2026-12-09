@@ -230,3 +230,11 @@ def test_unit_scale_from_header():
     )
     assert _unit_from_header("Flux (10^-14 erg s^-1 cm^-2)")[1] == 1e-14
     assert _unit_from_header("F (mJy)") == ("mJy", None, None)
+
+
+def test_parse_coord_latex_minus():
+    from otterbot.build import _parse_coord
+
+    for dec in ("--44:51:53.5", "−44:51:53.5", "$-$44:51:53.5"):
+        sc = _parse_coord("22:50:16.1", dec)
+        assert abs(sc.dec.deg + 44.8649) < 1e-3

@@ -503,6 +503,8 @@ def _document(obj, meta, chunks, bibcode, resolve, first_author):
 
 def _parse_coord(ra, dec) -> SkyCoord:
     ra, dec = str(ra).strip(), str(dec).strip()
+    # LaTeX writes a minus as -- or $-$; text may carry a Unicode minus or dash
+    dec = re.sub(r"^(--|−|–|—)", "-", dec.replace("$", ""))
     if re.fullmatch(r"[-+]?\d+(\.\d+)?", ra) and re.fullmatch(r"[-+]?\d+(\.\d+)?", dec):
         return SkyCoord(float(ra), float(dec), unit="deg")
     for c in "hmsd°'\"′″":
