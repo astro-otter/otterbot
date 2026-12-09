@@ -106,3 +106,20 @@ def test_failure_is_recorded_and_retried(tmp_path, monkeypatch):
     e = ledger.get("9905.00001")
     assert e["status"] == "failed" and "arXiv down" in e["error"]
     assert ledger.needs_reprocessing("9905.00001", None)
+
+
+def test_validate_lists_each_failing_field():
+    err = pipeline.validate(
+        {
+            "name": {"default_name": "x"},
+            "filter_alias": [
+                {
+                    "filter_key": "U_UVOT",
+                    "filter_name": "U_UVOT",
+                    "wave_eff": None,
+                    "wave_units": "nm",
+                }
+            ],
+        }
+    )
+    assert "filter_alias.0.wave_eff" in err

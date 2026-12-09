@@ -42,9 +42,20 @@ def validate(doc: dict) -> str | None:
     """The schema error for doc, or None if it is valid OTTER"""
     from otter.schema import OtterSchema
 
+    from pydantic import ValidationError
+
     try:
         OtterSchema.model_validate(doc)
-    except Exception as e:  # pydantic.ValidationError, or a validator's ValueError
+    except ValidationError as e:
+        # one line per failing field (a union reports each branch; keep the first)
+        fields = {}
+        for err in e.errors():
+            loc = ".".join(
+                str(x) for x in err["loc"] if x not in ("str", "float", "int")
+            )
+            fields.setdefault(loc, err["msg"])
+        return "; ".join(f"{k}: {v}" for k, v in fields.items())
+    except ValueError as e:  # a model validator
         return str(e).splitlines()[0]
     return None
 

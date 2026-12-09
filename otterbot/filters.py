@@ -132,7 +132,8 @@ def normalize_band(name: str, instrument: str | None = None) -> str | None:
 
 
 def band_wavelength_nm(name: str, instrument: str | None = None) -> float | None:
-    key = normalize_band(name, instrument)
+    # a name that is already normalized ("U_UVOT") does not normalize again
+    key = normalize_band(name, instrument) or (name if name in _BANDS else None)
     return _BANDS.get(key) if key else None
 
 

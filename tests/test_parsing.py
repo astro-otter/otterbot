@@ -238,3 +238,13 @@ def test_parse_coord_latex_minus():
     for dec in ("--44:51:53.5", "−44:51:53.5", "$-$44:51:53.5"):
         sc = _parse_coord("22:50:16.1", dec)
         assert abs(sc.dec.deg + 44.8649) < 1e-3
+
+
+def test_uvot_band_wavelengths():
+    from otterbot.filters import band_wavelength_nm
+
+    for raw in ("U", "B", "V"):
+        key = normalize_band(raw, "UVOT")
+        assert key == f"{raw}_UVOT"
+        assert band_wavelength_nm(key, "UVOT") == band_wavelength_nm(raw, "UVOT")
+        assert band_wavelength_nm(key) is not None
