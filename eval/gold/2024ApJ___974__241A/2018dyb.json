@@ -1,0 +1,72 @@
+{
+ "identity": {
+  "aliases": [
+   "2018dyb",
+   "ASASSN-18pg",
+   "AT2018dyb"
+  ],
+  "dec_deg": -60.923441,
+  "default_name": "2018dyb",
+  "otter_key": "6576398",
+  "otter_rev": "_mFh154C---",
+  "ra_deg": 242.745322,
+  "snapshot_date": "2026-12-09"
+ },
+ "otter": {
+  "filter_alias": [
+   {
+    "filter_key": "887.5MHz",
+    "filter_name": "UHF",
+    "freq_eff": 887.5,
+    "freq_units": "MHz"
+   }
+  ],
+  "name": {
+   "alias": [],
+   "default_name": "2018dyb"
+  },
+  "photometry": [
+   {
+    "corr_av": false,
+    "corr_host": false,
+    "corr_hostav": false,
+    "corr_k": false,
+    "corr_s": false,
+    "date": [
+     "58776.23",
+     "59680.23"
+    ],
+    "date_format": [
+     "mjd",
+     "mjd"
+    ],
+    "filter_key": [
+     "887.5MHz",
+     "887.5MHz"
+    ],
+    "obs_type": "radio",
+    "raw": [
+     2.1,
+     2.4
+    ],
+    "raw_err": [
+     0,
+     0
+    ],
+    "raw_units": "mJy",
+    "reference": "2024ApJ...974..241A",
+    "telescope": "RACS",
+    "upperlimit": [
+     true,
+     true
+    ]
+   }
+  ],
+  "reference_alias": [
+   {
+    "human_readable_name": "Anumarlapudi, Akash et al. (2024)",
+    "name": "2024ApJ...974..241A"
+   }
+  ]
+ }
+}

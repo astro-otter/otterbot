@@ -1,0 +1,89 @@
+{
+ "identity": {
+  "aliases": [
+   "2018iih",
+   "AT2018iih",
+   "ATLAS18yzs",
+   "Gaia18dpo",
+   "ZTF18acaqdaa"
+  ],
+  "dec_deg": 30.692086894,
+  "default_name": "2018iih",
+  "otter_key": "6576316",
+  "otter_rev": "_l7ylVly---",
+  "ra_deg": 262.016347739,
+  "snapshot_date": "2026-12-09"
+ },
+ "otter": {
+  "classification": {
+   "value": [
+    {
+     "confidence": 3.3,
+     "default": true,
+     "object_class": "TDE",
+     "reference": [
+      "2020TNSCR2246....1D",
+      "2021ApJ...908....4V",
+      "2024ApJ...974..241A",
+      "2024MNRAS.527.2452M"
+     ]
+    }
+   ]
+  },
+  "filter_alias": [
+   {
+    "filter_key": "887.5MHz",
+    "filter_name": "UHF",
+    "freq_eff": 887.5,
+    "freq_units": "MHz"
+   }
+  ],
+  "name": {
+   "alias": [],
+   "default_name": "2018iih"
+  },
+  "photometry": [
+   {
+    "corr_av": false,
+    "corr_host": false,
+    "corr_hostav": false,
+    "corr_k": false,
+    "corr_s": false,
+    "date": [
+     "58751.19599537037",
+     "59672.19599537037"
+    ],
+    "date_format": [
+     "mjd",
+     "mjd"
+    ],
+    "filter_key": [
+     "887.5MHz",
+     "887.5MHz"
+    ],
+    "obs_type": "radio",
+    "raw": [
+     0.7,
+     0.5
+    ],
+    "raw_err": [
+     0,
+     0
+    ],
+    "raw_units": "mJy",
+    "reference": "2024ApJ...974..241A",
+    "telescope": "RACS",
+    "upperlimit": [
+     true,
+     true
+    ]
+   }
+  ],
+  "reference_alias": [
+   {
+    "human_readable_name": "Anumarlapudi, Akash et al. (2024)",
+    "name": "2024ApJ...974..241A"
+   }
+  ]
+ }
+}

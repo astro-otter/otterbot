@@ -1,0 +1,135 @@
+{
+ "identity": {
+  "aliases": [
+   "VAST J104315.9+005059"
+  ],
+  "dec_deg": 0.85,
+  "default_name": "VAST J104315.9+005059",
+  "otter_key": "6576012",
+  "otter_rev": "_lN0hL4q---",
+  "ra_deg": 160.82,
+  "snapshot_date": "2026-12-09"
+ },
+ "otter": {
+  "classification": {
+   "value": [
+    {
+     "confidence": 1,
+     "object_class": "TDE",
+     "reference": [
+      "2024ApJ...973..104D"
+     ]
+    }
+   ]
+  },
+  "coordinate": [
+   {
+    "coordinate_type": "equatorial",
+    "dec": 0.85,
+    "dec_units": "deg",
+    "ra": 160.82,
+    "ra_units": "deg",
+    "reference": [
+     "2024ApJ...973..104D"
+    ]
+   }
+  ],
+  "filter_alias": [
+   {
+    "filter_key": "3.0GHz",
+    "filter_name": "S",
+    "wave_eff": 99930819.33333333,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "1.367GHz",
+    "filter_name": "L",
+    "wave_eff": 219306845.64740306,
+    "wave_units": "nm"
+   }
+  ],
+  "name": {
+   "alias": [
+    {
+     "reference": [
+      "2024ApJ...973..104D"
+     ],
+     "value": "VAST J104315.9+005059"
+    }
+   ],
+   "default_name": "VAST J104315.9+005059"
+  },
+  "photometry": [
+   {
+    "date": [
+     59223
+    ],
+    "date_format": [
+     "mjd"
+    ],
+    "filter_key": [
+     "1.367GHz"
+    ],
+    "obs_type": "radio",
+    "raw": [
+     3
+    ],
+    "raw_err": [
+     0.3
+    ],
+    "raw_units": "mJy",
+    "reference": "2024ApJ...973..104D",
+    "telescope": "RACS",
+    "upperlimit": [
+     false
+    ],
+    "val_av": false,
+    "val_host": false,
+    "val_hostav": false,
+    "val_k": false,
+    "val_s": false
+   },
+   {
+    "date": [
+     58118,
+     59072
+    ],
+    "date_format": [
+     "mjd",
+     "mjd"
+    ],
+    "filter_key": [
+     "3.0GHz",
+     "3.0GHz"
+    ],
+    "obs_type": "radio",
+    "raw": [
+     3.1,
+     2.7
+    ],
+    "raw_err": [
+     0.3,
+     0.4
+    ],
+    "raw_units": "mJy",
+    "reference": "2024ApJ...973..104D",
+    "telescope": "VLASS",
+    "upperlimit": [
+     false,
+     false
+    ],
+    "val_av": false,
+    "val_host": false,
+    "val_hostav": false,
+    "val_k": false,
+    "val_s": false
+   }
+  ],
+  "reference_alias": [
+   {
+    "human_readable_name": "Dykaar, Hannah et al. (2024)",
+    "name": "2024ApJ...973..104D"
+   }
+  ]
+ }
+}

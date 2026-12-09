@@ -1,0 +1,1450 @@
+{
+ "identity": {
+  "aliases": [
+   "2019ehz",
+   "AT2019ehz",
+   "Gaia19bpt",
+   "ZTF19aarioci",
+   "at2019ehz"
+  ],
+  "dec_deg": 55.49105,
+  "default_name": "2019ehz",
+  "otter_key": "6575953",
+  "otter_rev": "_lbpJTVW--L",
+  "ra_deg": 212.424617,
+  "snapshot_date": "2026-12-09"
+ },
+ "otter": {
+  "classification": {
+   "value": [
+    {
+     "confidence": 3.3,
+     "default": true,
+     "object_class": "TDE",
+     "reference": [
+      "2019TNSCR1737....1V",
+      "2021ApJ...908....4V",
+      "2023arXiv230813595C",
+      "2024ApJ...966..160G",
+      "2024MNRAS.527.2452M"
+     ]
+    }
+   ]
+  },
+  "date_reference": [
+   {
+    "date_format": "MJD",
+    "date_type": "peak",
+    "default": false,
+    "reference": [
+     "2024ApJ...966..160G"
+    ],
+    "value": "58611.0"
+   }
+  ],
+  "distance": [
+   {
+    "default": false,
+    "distance_type": "redshift",
+    "reference": [
+     "2024ApJ...966..160G"
+    ],
+    "value": "0.07400000095367432"
+   }
+  ],
+  "filter_alias": [
+   {
+    "filter_key": "0.2 - 12",
+    "filter_name": "0.2 - 12",
+    "wave_eff": 0.105071354604407,
+    "wave_max": 6.199209921660012,
+    "wave_min": 0.10332016536100022,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "0.3 - 10",
+    "filter_name": "0.3 - 10",
+    "wave_eff": 0.12781876127134048,
+    "wave_max": 4.132806614440009,
+    "wave_min": 0.12398419843320027,
+    "wave_units": "nm"
+   }
+  ],
+  "name": {
+   "alias": [
+    {
+     "reference": [
+      "2024ApJ...966..160G"
+     ],
+     "value": "at2019ehz"
+    },
+    {
+     "reference": [
+      "2024ApJ...966..160G",
+      "TNS"
+     ],
+     "value": "ZTF19aarioci"
+    }
+   ],
+   "default_name": "2019ehz"
+  },
+  "photometry": [
+   {
+    "date": [
+     58633
+    ],
+    "date_format": [
+     "mjd"
+    ],
+    "filter_key": [
+     "0.2 - 12"
+    ],
+    "instrument": "XMM",
+    "obs_type": "xray",
+    "raw": [
+     7.277578333800966e-14
+    ],
+    "raw_err": [
+     5.320318711481155e-15
+    ],
+    "raw_err_detail": {
+     "lower": [
+      3.7610397381118016e-15
+     ],
+     "upper": [
+      3.76302687740606e-15
+     ]
+    },
+    "raw_units": [
+     "erg cm^-2 s^-1"
+    ],
+    "reference": [
+     "2024ApJ...966..160G"
+    ],
+    "telescope": "XMM-Newton",
+    "upperlimit": [
+     false
+    ],
+    "xray_model": [
+     {
+      "energy_units": "keV",
+      "max_energy": 10,
+      "min_energy": 0.3,
+      "model_name": "tdediscspec",
+      "model_referece": [
+       "2023MNRAS.519.5828M",
+       "2024ApJ...966..160G"
+      ],
+      "param_names": [
+       "T_p",
+       "R_p"
+      ],
+      "param_units": [
+       "K",
+       "cm"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       -50000,
+       -14000000000.0
+      ],
+      "param_value_upper_err": [
+       60000,
+       19000000000.0
+      ],
+      "param_values": [
+       819999.9999999999,
+       83000000000.0
+      ]
+     }
+    ]
+   },
+   {
+    "date": [
+     58599.3603630961,
+     58620.816947706,
+     58628.5323806863,
+     58633.7365163692,
+     58636.8165363519,
+     58639.2022073472,
+     58642.1625835336,
+     58645.538474985,
+     58669.3552961979,
+     58674.7021086794,
+     58679.9845143252,
+     58684.0924350081,
+     58689.5030302905,
+     58692.156822691,
+     58694.586835897,
+     58696.5762776551,
+     58698.7934243854,
+     58700.0583696748,
+     58702.3794302697,
+     58704.804748412,
+     58716.4302694572,
+     58718.4889161933,
+     58721.4448201331,
+     58724.4398128808,
+     58729.7507693148,
+     58988.2764896817,
+     58989.4734242118,
+     58990.0040708322,
+     59585.3764793009
+    ],
+    "date_format": [
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd"
+    ],
+    "filter_key": [
+     "0.3 - 10",
+     "0.3 - 10",
+     "0.3 - 10",
+     "0.3 - 10",
+     "0.3 - 10",
+     "0.3 - 10",
+     "0.3 - 10",
+     "0.3 - 10",
+     "0.3 - 10",
+     "0.3 - 10",
+     "0.3 - 10",
+     "0.3 - 10",
+     "0.3 - 10",
+     "0.3 - 10",
+     "0.3 - 10",
+     "0.3 - 10",
+     "0.3 - 10",
+     "0.3 - 10",
+     "0.3 - 10",
+     "0.3 - 10",
+     "0.3 - 10",
+     "0.3 - 10",
+     "0.3 - 10",
+     "0.3 - 10",
+     "0.3 - 10",
+     "0.3 - 10",
+     "0.3 - 10",
+     "0.3 - 10",
+     "0.3 - 10"
+    ],
+    "instrument": "XRT",
+    "obs_type": "xray",
+    "raw": [
+     3.660586e-12,
+     2.484293384e-13,
+     4.644102457472303e-12,
+     1.0264730862951078e-13,
+     9.702952866267042e-14,
+     9.998950933244492e-14,
+     4.718461419963544e-14,
+     1.7176556776134046e-14,
+     3.346969486105107e-13,
+     2.0021951728284534e-13,
+     2.974261168892666e-12,
+     2.2952801179999998e-12,
+     2.41515635e-13,
+     1.846288082e-13,
+     2.324124954e-14,
+     2.806380384e-14,
+     1.7688443299999998e-13,
+     2.6490415239999996e-13,
+     2.2615474899999997e-13,
+     6.823397169999999e-14,
+     5.33593285e-14,
+     2.0776987739999997e-14,
+     2.6062255999999998e-12,
+     2.1666824e-13,
+     6.54795905e-14,
+     2.6845555999999995e-12,
+     9.041120889999998e-14,
+     2.044713265e-13,
+     2.6612431e-13
+    ],
+    "raw_err": [
+     0,
+     1.253093546229531e-13,
+     4.505912535890157e-13,
+     1.148864485909795e-13,
+     9.023927021293105e-14,
+     7.928143447083669e-14,
+     4.6930725112828905e-14,
+     3.2071429483590545e-14,
+     0,
+     0,
+     4.1588573182850375e-13,
+     5.365356521731766e-13,
+     1.4890459249070928e-13,
+     1.0666178490530202e-13,
+     6.349642966888037e-14,
+     5.5943555418348996e-14,
+     1.2320951194076523e-13,
+     1.2315043175498352e-13,
+     1.272047567540867e-13,
+     6.418112682195756e-14,
+     9.917110310033906e-14,
+     3.854150779641608e-14,
+     0,
+     0,
+     7.527227119882215e-14,
+     0,
+     1.4473664363430806e-13,
+     2.2841523401737775e-13,
+     0
+    ],
+    "raw_err_detail": {
+     "lower": [
+      0,
+      -8.860709439999999e-14,
+      -3.1861613095614025e-13,
+      -8.123698686512128e-14,
+      -6.380879989688877e-14,
+      -5.6060439936525525e-14,
+      -3.318503397328312e-14,
+      -2.2677925270193047e-14,
+      0,
+      0,
+      -2.94075621174665e-13,
+      -3.7938799799999993e-13,
+      -1.052914471e-13,
+      -7.542127139999999e-14,
+      -4.4898755999999994e-14,
+      -3.95580674e-14,
+      -8.71222814e-14,
+      -8.708050539999998e-14,
+      -8.994734609999999e-14,
+      -4.538291e-14,
+      -7.01245595e-14,
+      -2.7252961519999998e-14,
+      0,
+      0,
+      -5.32255334e-14,
+      0,
+      -1.0234426219999998e-13,
+      -1.6151396089999998e-13,
+      0
+     ],
+     "upper": [
+      0,
+      8.860709439999999e-14,
+      3.1861613095614025e-13,
+      8.123698686512128e-14,
+      6.380879989688877e-14,
+      5.6060439936525525e-14,
+      3.318503397328312e-14,
+      2.2677925270193047e-14,
+      0,
+      0,
+      2.94075621174665e-13,
+      3.7938799799999993e-13,
+      1.052914471e-13,
+      7.542127139999999e-14,
+      4.4898755999999994e-14,
+      3.95580674e-14,
+      8.71222814e-14,
+      8.708050539999998e-14,
+      8.994734609999999e-14,
+      4.538291e-14,
+      7.01245595e-14,
+      2.7252961519999998e-14,
+      0,
+      0,
+      5.32255334e-14,
+      0,
+      1.0234426219999998e-13,
+      1.6151396089999998e-13,
+      0
+     ]
+    },
+    "raw_units": [
+     "erg cm^-2 s^-1",
+     "erg cm^-2 s^-1",
+     "erg cm^-2 s^-1",
+     "erg cm^-2 s^-1",
+     "erg cm^-2 s^-1",
+     "erg cm^-2 s^-1",
+     "erg cm^-2 s^-1",
+     "erg cm^-2 s^-1",
+     "erg cm^-2 s^-1",
+     "erg cm^-2 s^-1",
+     "erg cm^-2 s^-1",
+     "erg cm^-2 s^-1",
+     "erg cm^-2 s^-1",
+     "erg cm^-2 s^-1",
+     "erg cm^-2 s^-1",
+     "erg cm^-2 s^-1",
+     "erg cm^-2 s^-1",
+     "erg cm^-2 s^-1",
+     "erg cm^-2 s^-1",
+     "erg cm^-2 s^-1",
+     "erg cm^-2 s^-1",
+     "erg cm^-2 s^-1",
+     "erg cm^-2 s^-1",
+     "erg cm^-2 s^-1",
+     "erg cm^-2 s^-1",
+     "erg cm^-2 s^-1",
+     "erg cm^-2 s^-1",
+     "erg cm^-2 s^-1",
+     "erg cm^-2 s^-1"
+    ],
+    "reference": [
+     "2024ApJ...966..160G"
+    ],
+    "telescope": "Swift",
+    "upperlimit": [
+     true,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     true,
+     true,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     true,
+     true,
+     false,
+     true,
+     false,
+     false,
+     true
+    ],
+    "xray_model": [
+     {
+      "energy_units": "keV",
+      "max_energy": 10,
+      "min_energy": 0.3,
+      "model_name": "tdediscspec",
+      "model_referece": [
+       "2023MNRAS.519.5828M",
+       "2024ApJ...966..160G"
+      ],
+      "param_names": [
+       "T_p",
+       "R_p"
+      ],
+      "param_units": [
+       "K",
+       "cm"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       -100000,
+       -30000000000.0
+      ],
+      "param_value_upper_err": [
+       100000,
+       40000000000.0
+      ],
+      "param_values": [
+       1100000,
+       250000000000.0
+      ]
+     },
+     {
+      "energy_units": "keV",
+      "max_energy": 10,
+      "min_energy": 0.3,
+      "model_name": "tdediscspec",
+      "model_referece": [
+       "2023MNRAS.519.5828M",
+       "2024ApJ...966..160G"
+      ],
+      "param_names": [
+       "T_p",
+       "R_p"
+      ],
+      "param_units": [
+       "K",
+       "cm"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       -100000,
+       -30000000000.0
+      ],
+      "param_value_upper_err": [
+       100000,
+       40000000000.0
+      ],
+      "param_values": [
+       1100000,
+       250000000000.0
+      ]
+     },
+     {
+      "energy_units": "keV",
+      "max_energy": 10,
+      "min_energy": 0.3,
+      "model_name": "tdediscspec",
+      "model_referece": [
+       "2023MNRAS.519.5828M",
+       "2024ApJ...966..160G"
+      ],
+      "param_names": [
+       "T_p",
+       "R_p"
+      ],
+      "param_units": [
+       "K",
+       "cm"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       -100000,
+       -30000000000.0
+      ],
+      "param_value_upper_err": [
+       100000,
+       40000000000.0
+      ],
+      "param_values": [
+       1100000,
+       250000000000.0
+      ]
+     },
+     {
+      "energy_units": "keV",
+      "max_energy": 10,
+      "min_energy": 0.3,
+      "model_name": "tdediscspec",
+      "model_referece": [
+       "2023MNRAS.519.5828M",
+       "2024ApJ...966..160G"
+      ],
+      "param_names": [
+       "T_p",
+       "R_p"
+      ],
+      "param_units": [
+       "K",
+       "cm"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       -100000,
+       -30000000000.0
+      ],
+      "param_value_upper_err": [
+       100000,
+       40000000000.0
+      ],
+      "param_values": [
+       1100000,
+       250000000000.0
+      ]
+     },
+     {
+      "energy_units": "keV",
+      "max_energy": 10,
+      "min_energy": 0.3,
+      "model_name": "tdediscspec",
+      "model_referece": [
+       "2023MNRAS.519.5828M",
+       "2024ApJ...966..160G"
+      ],
+      "param_names": [
+       "T_p",
+       "R_p"
+      ],
+      "param_units": [
+       "K",
+       "cm"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       -100000,
+       -30000000000.0
+      ],
+      "param_value_upper_err": [
+       100000,
+       40000000000.0
+      ],
+      "param_values": [
+       1100000,
+       250000000000.0
+      ]
+     },
+     {
+      "energy_units": "keV",
+      "max_energy": 10,
+      "min_energy": 0.3,
+      "model_name": "tdediscspec",
+      "model_referece": [
+       "2023MNRAS.519.5828M",
+       "2024ApJ...966..160G"
+      ],
+      "param_names": [
+       "T_p",
+       "R_p"
+      ],
+      "param_units": [
+       "K",
+       "cm"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       -100000,
+       -30000000000.0
+      ],
+      "param_value_upper_err": [
+       100000,
+       40000000000.0
+      ],
+      "param_values": [
+       1100000,
+       250000000000.0
+      ]
+     },
+     {
+      "energy_units": "keV",
+      "max_energy": 10,
+      "min_energy": 0.3,
+      "model_name": "tdediscspec",
+      "model_referece": [
+       "2023MNRAS.519.5828M",
+       "2024ApJ...966..160G"
+      ],
+      "param_names": [
+       "T_p",
+       "R_p"
+      ],
+      "param_units": [
+       "K",
+       "cm"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       -100000,
+       -30000000000.0
+      ],
+      "param_value_upper_err": [
+       100000,
+       40000000000.0
+      ],
+      "param_values": [
+       1100000,
+       250000000000.0
+      ]
+     },
+     {
+      "energy_units": "keV",
+      "max_energy": 10,
+      "min_energy": 0.3,
+      "model_name": "tdediscspec",
+      "model_referece": [
+       "2023MNRAS.519.5828M",
+       "2024ApJ...966..160G"
+      ],
+      "param_names": [
+       "T_p",
+       "R_p"
+      ],
+      "param_units": [
+       "K",
+       "cm"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       -100000,
+       -30000000000.0
+      ],
+      "param_value_upper_err": [
+       100000,
+       40000000000.0
+      ],
+      "param_values": [
+       1100000,
+       250000000000.0
+      ]
+     },
+     {
+      "energy_units": "keV",
+      "max_energy": 10,
+      "min_energy": 0.3,
+      "model_name": "tdediscspec",
+      "model_referece": [
+       "2023MNRAS.519.5828M",
+       "2024ApJ...966..160G"
+      ],
+      "param_names": [
+       "T_p",
+       "R_p"
+      ],
+      "param_units": [
+       "K",
+       "cm"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       -100000,
+       -30000000000.0
+      ],
+      "param_value_upper_err": [
+       100000,
+       40000000000.0
+      ],
+      "param_values": [
+       1100000,
+       190000000000.0
+      ]
+     },
+     {
+      "energy_units": "keV",
+      "max_energy": 10,
+      "min_energy": 0.3,
+      "model_name": "tdediscspec",
+      "model_referece": [
+       "2023MNRAS.519.5828M",
+       "2024ApJ...966..160G"
+      ],
+      "param_names": [
+       "T_p",
+       "R_p"
+      ],
+      "param_units": [
+       "K",
+       "cm"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       -100000,
+       -30000000000.0
+      ],
+      "param_value_upper_err": [
+       100000,
+       40000000000.0
+      ],
+      "param_values": [
+       1100000,
+       190000000000.0
+      ]
+     },
+     {
+      "energy_units": "keV",
+      "max_energy": 10,
+      "min_energy": 0.3,
+      "model_name": "tdediscspec",
+      "model_referece": [
+       "2023MNRAS.519.5828M",
+       "2024ApJ...966..160G"
+      ],
+      "param_names": [
+       "T_p",
+       "R_p"
+      ],
+      "param_units": [
+       "K",
+       "cm"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       -100000,
+       -30000000000.0
+      ],
+      "param_value_upper_err": [
+       100000,
+       40000000000.0
+      ],
+      "param_values": [
+       1100000,
+       190000000000.0
+      ]
+     },
+     {
+      "energy_units": "keV",
+      "max_energy": 10,
+      "min_energy": 0.3,
+      "model_name": "tdediscspec",
+      "model_referece": [
+       "2023MNRAS.519.5828M",
+       "2024ApJ...966..160G"
+      ],
+      "param_names": [
+       "T_p",
+       "R_p"
+      ],
+      "param_units": [
+       "K",
+       "cm"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       -100000,
+       -30000000000.0
+      ],
+      "param_value_upper_err": [
+       100000,
+       40000000000.0
+      ],
+      "param_values": [
+       1100000,
+       190000000000.0
+      ]
+     },
+     {
+      "energy_units": "keV",
+      "max_energy": 10,
+      "min_energy": 0.3,
+      "model_name": "tdediscspec",
+      "model_referece": [
+       "2023MNRAS.519.5828M",
+       "2024ApJ...966..160G"
+      ],
+      "param_names": [
+       "T_p",
+       "R_p"
+      ],
+      "param_units": [
+       "K",
+       "cm"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       -100000,
+       -30000000000.0
+      ],
+      "param_value_upper_err": [
+       100000,
+       40000000000.0
+      ],
+      "param_values": [
+       1100000,
+       190000000000.0
+      ]
+     },
+     {
+      "energy_units": "keV",
+      "max_energy": 10,
+      "min_energy": 0.3,
+      "model_name": "tdediscspec",
+      "model_referece": [
+       "2023MNRAS.519.5828M",
+       "2024ApJ...966..160G"
+      ],
+      "param_names": [
+       "T_p",
+       "R_p"
+      ],
+      "param_units": [
+       "K",
+       "cm"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       -100000,
+       -30000000000.0
+      ],
+      "param_value_upper_err": [
+       100000,
+       40000000000.0
+      ],
+      "param_values": [
+       1100000,
+       190000000000.0
+      ]
+     },
+     {
+      "energy_units": "keV",
+      "max_energy": 10,
+      "min_energy": 0.3,
+      "model_name": "tdediscspec",
+      "model_referece": [
+       "2023MNRAS.519.5828M",
+       "2024ApJ...966..160G"
+      ],
+      "param_names": [
+       "T_p",
+       "R_p"
+      ],
+      "param_units": [
+       "K",
+       "cm"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       -100000,
+       -30000000000.0
+      ],
+      "param_value_upper_err": [
+       100000,
+       40000000000.0
+      ],
+      "param_values": [
+       1100000,
+       190000000000.0
+      ]
+     },
+     {
+      "energy_units": "keV",
+      "max_energy": 10,
+      "min_energy": 0.3,
+      "model_name": "tdediscspec",
+      "model_referece": [
+       "2023MNRAS.519.5828M",
+       "2024ApJ...966..160G"
+      ],
+      "param_names": [
+       "T_p",
+       "R_p"
+      ],
+      "param_units": [
+       "K",
+       "cm"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       -100000,
+       -30000000000.0
+      ],
+      "param_value_upper_err": [
+       100000,
+       40000000000.0
+      ],
+      "param_values": [
+       1100000,
+       190000000000.0
+      ]
+     },
+     {
+      "energy_units": "keV",
+      "max_energy": 10,
+      "min_energy": 0.3,
+      "model_name": "tdediscspec",
+      "model_referece": [
+       "2023MNRAS.519.5828M",
+       "2024ApJ...966..160G"
+      ],
+      "param_names": [
+       "T_p",
+       "R_p"
+      ],
+      "param_units": [
+       "K",
+       "cm"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       -100000,
+       -30000000000.0
+      ],
+      "param_value_upper_err": [
+       100000,
+       40000000000.0
+      ],
+      "param_values": [
+       1100000,
+       190000000000.0
+      ]
+     },
+     {
+      "energy_units": "keV",
+      "max_energy": 10,
+      "min_energy": 0.3,
+      "model_name": "tdediscspec",
+      "model_referece": [
+       "2023MNRAS.519.5828M",
+       "2024ApJ...966..160G"
+      ],
+      "param_names": [
+       "T_p",
+       "R_p"
+      ],
+      "param_units": [
+       "K",
+       "cm"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       -100000,
+       -30000000000.0
+      ],
+      "param_value_upper_err": [
+       100000,
+       40000000000.0
+      ],
+      "param_values": [
+       1100000,
+       190000000000.0
+      ]
+     },
+     {
+      "energy_units": "keV",
+      "max_energy": 10,
+      "min_energy": 0.3,
+      "model_name": "tdediscspec",
+      "model_referece": [
+       "2023MNRAS.519.5828M",
+       "2024ApJ...966..160G"
+      ],
+      "param_names": [
+       "T_p",
+       "R_p"
+      ],
+      "param_units": [
+       "K",
+       "cm"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       -100000,
+       -30000000000.0
+      ],
+      "param_value_upper_err": [
+       100000,
+       40000000000.0
+      ],
+      "param_values": [
+       1100000,
+       190000000000.0
+      ]
+     },
+     {
+      "energy_units": "keV",
+      "max_energy": 10,
+      "min_energy": 0.3,
+      "model_name": "tdediscspec",
+      "model_referece": [
+       "2023MNRAS.519.5828M",
+       "2024ApJ...966..160G"
+      ],
+      "param_names": [
+       "T_p",
+       "R_p"
+      ],
+      "param_units": [
+       "K",
+       "cm"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       -100000,
+       -30000000000.0
+      ],
+      "param_value_upper_err": [
+       100000,
+       40000000000.0
+      ],
+      "param_values": [
+       1100000,
+       190000000000.0
+      ]
+     },
+     {
+      "energy_units": "keV",
+      "max_energy": 10,
+      "min_energy": 0.3,
+      "model_name": "tdediscspec",
+      "model_referece": [
+       "2023MNRAS.519.5828M",
+       "2024ApJ...966..160G"
+      ],
+      "param_names": [
+       "T_p",
+       "R_p"
+      ],
+      "param_units": [
+       "K",
+       "cm"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       -100000,
+       -30000000000.0
+      ],
+      "param_value_upper_err": [
+       100000,
+       40000000000.0
+      ],
+      "param_values": [
+       1100000,
+       190000000000.0
+      ]
+     },
+     {
+      "energy_units": "keV",
+      "max_energy": 10,
+      "min_energy": 0.3,
+      "model_name": "tdediscspec",
+      "model_referece": [
+       "2023MNRAS.519.5828M",
+       "2024ApJ...966..160G"
+      ],
+      "param_names": [
+       "T_p",
+       "R_p"
+      ],
+      "param_units": [
+       "K",
+       "cm"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       -100000,
+       -30000000000.0
+      ],
+      "param_value_upper_err": [
+       100000,
+       40000000000.0
+      ],
+      "param_values": [
+       1100000,
+       190000000000.0
+      ]
+     },
+     {
+      "energy_units": "keV",
+      "max_energy": 10,
+      "min_energy": 0.3,
+      "model_name": "tdediscspec",
+      "model_referece": [
+       "2023MNRAS.519.5828M",
+       "2024ApJ...966..160G"
+      ],
+      "param_names": [
+       "T_p",
+       "R_p"
+      ],
+      "param_units": [
+       "K",
+       "cm"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       -100000,
+       -30000000000.0
+      ],
+      "param_value_upper_err": [
+       100000,
+       40000000000.0
+      ],
+      "param_values": [
+       1100000,
+       190000000000.0
+      ]
+     },
+     {
+      "energy_units": "keV",
+      "max_energy": 10,
+      "min_energy": 0.3,
+      "model_name": "tdediscspec",
+      "model_referece": [
+       "2023MNRAS.519.5828M",
+       "2024ApJ...966..160G"
+      ],
+      "param_names": [
+       "T_p",
+       "R_p"
+      ],
+      "param_units": [
+       "K",
+       "cm"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       -100000,
+       -30000000000.0
+      ],
+      "param_value_upper_err": [
+       100000,
+       40000000000.0
+      ],
+      "param_values": [
+       1100000,
+       190000000000.0
+      ]
+     },
+     {
+      "energy_units": "keV",
+      "max_energy": 10,
+      "min_energy": 0.3,
+      "model_name": "tdediscspec",
+      "model_referece": [
+       "2023MNRAS.519.5828M",
+       "2024ApJ...966..160G"
+      ],
+      "param_names": [
+       "T_p",
+       "R_p"
+      ],
+      "param_units": [
+       "K",
+       "cm"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       -100000,
+       -30000000000.0
+      ],
+      "param_value_upper_err": [
+       100000,
+       40000000000.0
+      ],
+      "param_values": [
+       1100000,
+       190000000000.0
+      ]
+     },
+     {
+      "energy_units": "keV",
+      "max_energy": 10,
+      "min_energy": 0.3,
+      "model_name": "tdediscspec",
+      "model_referece": [
+       "2023MNRAS.519.5828M",
+       "2024ApJ...966..160G"
+      ],
+      "param_names": [
+       "T_p",
+       "R_p"
+      ],
+      "param_units": [
+       "K",
+       "cm"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       -100000,
+       -30000000000.0
+      ],
+      "param_value_upper_err": [
+       100000,
+       40000000000.0
+      ],
+      "param_values": [
+       1100000,
+       190000000000.0
+      ]
+     },
+     {
+      "energy_units": "keV",
+      "max_energy": 10,
+      "min_energy": 0.3,
+      "model_name": "tdediscspec",
+      "model_referece": [
+       "2023MNRAS.519.5828M",
+       "2024ApJ...966..160G"
+      ],
+      "param_names": [
+       "T_p",
+       "R_p"
+      ],
+      "param_units": [
+       "K",
+       "cm"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       -100000,
+       -30000000000.0
+      ],
+      "param_value_upper_err": [
+       100000,
+       40000000000.0
+      ],
+      "param_values": [
+       1100000,
+       190000000000.0
+      ]
+     },
+     {
+      "energy_units": "keV",
+      "max_energy": 10,
+      "min_energy": 0.3,
+      "model_name": "tdediscspec",
+      "model_referece": [
+       "2023MNRAS.519.5828M",
+       "2024ApJ...966..160G"
+      ],
+      "param_names": [
+       "T_p",
+       "R_p"
+      ],
+      "param_units": [
+       "K",
+       "cm"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       -100000,
+       -30000000000.0
+      ],
+      "param_value_upper_err": [
+       100000,
+       40000000000.0
+      ],
+      "param_values": [
+       1100000,
+       190000000000.0
+      ]
+     },
+     {
+      "energy_units": "keV",
+      "max_energy": 10,
+      "min_energy": 0.3,
+      "model_name": "tdediscspec",
+      "model_referece": [
+       "2023MNRAS.519.5828M",
+       "2024ApJ...966..160G"
+      ],
+      "param_names": [
+       "T_p",
+       "R_p"
+      ],
+      "param_units": [
+       "K",
+       "cm"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       -100000,
+       -30000000000.0
+      ],
+      "param_value_upper_err": [
+       100000,
+       40000000000.0
+      ],
+      "param_values": [
+       1100000,
+       190000000000.0
+      ]
+     }
+    ]
+   }
+  ],
+  "reference_alias": [
+   {
+    "human_readable_name": "Guolo, Muryel et al. (2024)",
+    "name": "2024ApJ...966..160G"
+   }
+  ]
+ }
+}

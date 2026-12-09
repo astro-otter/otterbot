@@ -1,0 +1,813 @@
+{
+ "identity": {
+  "aliases": [
+   "2018hyz",
+   "ASASSN-18zj",
+   "AT2018hyz",
+   "ATLAS18bafs",
+   "ZTF18acpdvos",
+   "at2018hyz"
+  ],
+  "dec_deg": 1.692754,
+  "default_name": "2018hyz",
+  "otter_key": "6576220",
+  "otter_rev": "_l7yYebK---",
+  "ra_deg": 151.71202,
+  "snapshot_date": "2026-12-09"
+ },
+ "otter": {
+  "classification": {
+   "value": [
+    {
+     "confidence": 3.3,
+     "default": true,
+     "object_class": "TDE",
+     "reference": [
+      "2017ApJ...835...64G",
+      "2018ATel12218....1H",
+      "2018TNSCR1764....1A",
+      "2020MNRAS.498.4119S",
+      "2021ApJ...908....4V",
+      "2022ApJ...938...28C",
+      "2024ApJ...966..160G",
+      "2024MNRAS.527.2452M"
+     ]
+    }
+   ]
+  },
+  "coordinate": [
+   {
+    "computed": "False",
+    "coordinate_type": "equatorial",
+    "dec": "+01 41 33.96",
+    "dec_units": "deg",
+    "default": false,
+    "epoch": "J2000",
+    "ra": "10 06 50.875",
+    "ra_units": "hourangle",
+    "reference": [
+     "2022ApJ...938...28C"
+    ],
+    "system": "ICRS",
+    "uuid": "e20388a6-1174-446f-95fe-20cc185684a6"
+   }
+  ],
+  "date_reference": [
+   {
+    "date_format": "mjd",
+    "date_type": "discovery",
+    "default": false,
+    "reference": [
+     "2018TNSTR1708....1B",
+     "2022ApJ...938...28C"
+    ],
+    "value": "58428.64"
+   }
+  ],
+  "distance": [
+   {
+    "default": false,
+    "distance_type": "redshift",
+    "reference": [
+     "2022ApJ...938...28C"
+    ],
+    "value": "0.0457"
+   }
+  ],
+  "filter_alias": [
+   {
+    "filter_key": "1.37GHz",
+    "filter_name": "L",
+    "wave_eff": 218826611.67883208,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "1.62GHz",
+    "filter_name": "L",
+    "wave_eff": 185057072.83950615,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "1.88GHz",
+    "filter_name": "L",
+    "wave_eff": 159464073.40425533,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "2.5GHz",
+    "filter_name": "S",
+    "wave_eff": 119916983.19999997,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "3.5GHz",
+    "filter_name": "S",
+    "wave_eff": 85654987.99999999,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "5.0GHz",
+    "filter_name": "C",
+    "wave_eff": 59958491.59999999,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "7.0GHz",
+    "filter_name": "C",
+    "wave_eff": 42827493.99999999,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "9.0GHz",
+    "filter_name": "X",
+    "wave_eff": 33310273.111111104,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "11.0GHz",
+    "filter_name": "X",
+    "wave_eff": 27253859.818181816,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "14.0GHz",
+    "filter_name": "Ku",
+    "wave_eff": 21413746.999999996,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "17.0GHz",
+    "filter_name": "Ku",
+    "wave_eff": 17634850.470588233,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "20.0GHz",
+    "filter_name": "K",
+    "wave_eff": 14989622.899999997,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "23.0GHz",
+    "filter_name": "K",
+    "wave_eff": 13034454.695652172,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "1.12GHz",
+    "filter_name": "L",
+    "wave_eff": 267671837.49999997,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "97.5GHz",
+    "filter_name": "alma.3",
+    "wave_eff": 3074794.441025641,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "240.0GHz",
+    "filter_name": "alma.6",
+    "wave_eff": 1249135.2416666665,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "0.82GHz",
+    "filter_name": "UHF",
+    "wave_eff": 365600558.5365854,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "1.3GHz",
+    "filter_name": "L",
+    "wave_eff": 230609583.07692307,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "2.1GHz",
+    "filter_name": "S",
+    "wave_eff": 142758313.3333333,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "5.5GHz",
+    "filter_name": "C",
+    "wave_eff": 54507719.63636363,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "19.0GHz",
+    "filter_name": "K",
+    "wave_eff": 15778550.421052631,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "15.5GHz",
+    "filter_name": "Ku",
+    "wave_eff": 19341448.903225806,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "0.9GHz",
+    "filter_name": "UHF",
+    "freq_eff": 0.9,
+    "freq_units": "GHz"
+   },
+   {
+    "filter_key": "3.0GHz",
+    "filter_name": "S",
+    "freq_eff": 3,
+    "freq_units": "GHz"
+   },
+   {
+    "filter_key": "0.89GHz",
+    "filter_name": "UHF",
+    "freq_eff": 0.89,
+    "freq_units": "GHz"
+   },
+   {
+    "filter_key": "0.34GHz",
+    "filter_name": "gmrt.3",
+    "freq_eff": 0.34,
+    "freq_units": "GHz"
+   }
+  ],
+  "name": {
+   "alias": [],
+   "default_name": "2018hyz"
+  },
+  "photometry": [
+   {
+    "computed": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "corr_av": false,
+    "corr_host": false,
+    "corr_hostav": false,
+    "corr_k": false,
+    "corr_s": false,
+    "date": [
+     58460.64,
+     59125.64,
+     59133.64,
+     59400.64,
+     59554.64,
+     59627.64,
+     59679.64,
+     59724.64
+    ],
+    "date_format": [
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd"
+    ],
+    "filter_key": [
+     "15.5GHz",
+     "0.9GHz",
+     "3.0GHz",
+     "5.0GHz",
+     "5.0GHz",
+     "5.0GHz",
+     "5.0GHz",
+     "5.5GHz"
+    ],
+    "obs_type": [
+     "radio",
+     "radio",
+     "radio",
+     "radio",
+     "radio",
+     "radio",
+     "radio",
+     "radio"
+    ],
+    "raw": [
+     0.085,
+     0.9,
+     0.45,
+     1.388,
+     2.939,
+     4.381,
+     4.807,
+     7.837
+    ],
+    "raw_units": [
+     "mJy",
+     "mJy",
+     "mJy",
+     "mJy",
+     "mJy",
+     "mJy",
+     "mJy",
+     "mJy"
+    ],
+    "reference": [
+     "2022ApJ...938...28C"
+    ],
+    "upperlimit": [
+     true,
+     true,
+     true,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   {
+    "corr_av": false,
+    "corr_host": false,
+    "corr_hostav": false,
+    "corr_k": false,
+    "corr_s": false,
+    "date": [
+     "2021-11-26",
+     "2021-11-26",
+     "2022-01-26",
+     "2022-03-19",
+     "2022-03-19"
+    ],
+    "date_format": [
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso"
+    ],
+    "filter_key": [
+     "97.5GHz",
+     "240.0GHz",
+     "97.5GHz",
+     "97.5GHz",
+     "240.0GHz"
+    ],
+    "obs_type": "radio",
+    "raw": [
+     0.451,
+     0.198,
+     0.769,
+     1.264,
+     0.642
+    ],
+    "raw_err": [
+     0.029,
+     0.024,
+     0.023,
+     0.018,
+     0.021
+    ],
+    "raw_units": "mJy",
+    "reference": "2022ApJ...938...28C",
+    "telescope": "ALMA",
+    "upperlimit": [
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   {
+    "corr_av": false,
+    "corr_host": false,
+    "corr_hostav": false,
+    "corr_k": false,
+    "corr_s": false,
+    "date": [
+     "2020-09-9"
+    ],
+    "date_format": [
+     "iso"
+    ],
+    "filter_key": [
+     "0.89GHz"
+    ],
+    "obs_type": "radio",
+    "raw": [
+     0.9
+    ],
+    "raw_err": [
+     0
+    ],
+    "raw_units": "mJy",
+    "reference": "2022ApJ...938...28C",
+    "telescope": "ASKAP",
+    "upperlimit": [
+     true
+    ]
+   },
+   {
+    "corr_av": false,
+    "corr_host": false,
+    "corr_hostav": false,
+    "corr_k": false,
+    "corr_s": false,
+    "date": [
+     "2022-05-1",
+     "2022-05-1",
+     "2022-05-1",
+     "2022-05-1",
+     "2022-05-1"
+    ],
+    "date_format": [
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso"
+    ],
+    "filter_key": [
+     "2.1GHz",
+     "5.5GHz",
+     "9.0GHz",
+     "17.0GHz",
+     "19.0GHz"
+    ],
+    "obs_type": "radio",
+    "raw": [
+     7.042,
+     7.837,
+     6.153,
+     3.734,
+     3.424
+    ],
+    "raw_err": [
+     0.138,
+     0.14,
+     0.137,
+     0.12,
+     0.123
+    ],
+    "raw_units": "mJy",
+    "reference": "2022ApJ...938...28C",
+    "telescope": "ATCA",
+    "upperlimit": [
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   {
+    "corr_av": false,
+    "corr_host": false,
+    "corr_hostav": false,
+    "corr_k": false,
+    "corr_s": false,
+    "date": [
+     "2022-04-17",
+     "2022-04-17"
+    ],
+    "date_format": [
+     "iso",
+     "iso"
+    ],
+    "filter_key": [
+     "0.82GHz",
+     "1.3GHz"
+    ],
+    "obs_type": "radio",
+    "raw": [
+     3.162,
+     5.325
+    ],
+    "raw_err": [
+     0.04,
+     0.041
+    ],
+    "raw_units": "mJy",
+    "reference": "2022ApJ...938...28C",
+    "telescope": "MeerKAT",
+    "upperlimit": [
+     false,
+     false
+    ]
+   },
+   {
+    "corr_av": false,
+    "corr_host": false,
+    "corr_hostav": false,
+    "corr_k": false,
+    "corr_s": false,
+    "date": [
+     "2020-09-17",
+     "2021-06-11",
+     "2021-06-11",
+     "2021-11-12",
+     "2021-11-12",
+     "2021-11-12",
+     "2021-11-12",
+     "2021-11-12",
+     "2021-11-12",
+     "2021-11-12",
+     "2021-11-12",
+     "2021-11-12",
+     "2021-11-12",
+     "2021-11-12",
+     "2021-11-12",
+     "2021-11-12",
+     "2021-11-12",
+     "2022-01-24",
+     "2022-01-24",
+     "2022-01-24",
+     "2022-01-24",
+     "2022-01-24",
+     "2022-01-24",
+     "2022-01-24",
+     "2022-01-24",
+     "2022-01-24",
+     "2022-01-24",
+     "2022-01-24",
+     "2022-01-24",
+     "2022-01-24",
+     "2022-01-24",
+     "2022-01-24",
+     "2022-03-17",
+     "2022-03-17",
+     "2022-03-17",
+     "2022-03-17",
+     "2022-03-17",
+     "2022-03-17",
+     "2022-03-17",
+     "2022-03-17",
+     "2022-03-17",
+     "2022-03-17",
+     "2022-03-17",
+     "2022-03-17",
+     "2022-03-17",
+     "2022-03-17",
+     "2022-03-17"
+    ],
+    "date_format": [
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso",
+     "iso"
+    ],
+    "filter_key": [
+     "3.0GHz",
+     "5.0GHz",
+     "7.0GHz",
+     "0.34GHz",
+     "1.37GHz",
+     "1.62GHz",
+     "1.88GHz",
+     "2.5GHz",
+     "3.5GHz",
+     "5.0GHz",
+     "7.0GHz",
+     "9.0GHz",
+     "11.0GHz",
+     "14.0GHz",
+     "17.0GHz",
+     "20.0GHz",
+     "23.0GHz",
+     "0.34GHz",
+     "1.12GHz",
+     "1.37GHz",
+     "1.62GHz",
+     "1.88GHz",
+     "2.5GHz",
+     "3.5GHz",
+     "5.0GHz",
+     "7.0GHz",
+     "9.0GHz",
+     "11.0GHz",
+     "14.0GHz",
+     "17.0GHz",
+     "20.0GHz",
+     "23.0GHz",
+     "0.34GHz",
+     "1.12GHz",
+     "1.37GHz",
+     "1.62GHz",
+     "1.88GHz",
+     "2.5GHz",
+     "3.5GHz",
+     "5.0GHz",
+     "7.0GHz",
+     "9.0GHz",
+     "11.0GHz",
+     "14.0GHz",
+     "17.0GHz",
+     "20.0GHz",
+     "23.0GHz"
+    ],
+    "obs_type": "radio",
+    "raw": [
+     0.45,
+     1.388,
+     1,
+     4.4,
+     4.753,
+     4.896,
+     4.799,
+     4.33,
+     3.668,
+     2.939,
+     2.327,
+     2.03,
+     1.704,
+     1.56,
+     1.262,
+     1.067,
+     0.98,
+     5.2,
+     7.656,
+     8.416,
+     8.416,
+     8.134,
+     6.393,
+     5.425,
+     4.381,
+     3.576,
+     3.11,
+     2.862,
+     2.564,
+     2.258,
+     1.974,
+     1.726,
+     4,
+     8.449,
+     8.74,
+     8.712,
+     8.649,
+     7.743,
+     6.658,
+     5.8254,
+     4.807,
+     4.249,
+     3.789,
+     4.424,
+     2.886,
+     2.541,
+     2.107
+    ],
+    "raw_err": [
+     0,
+     0.019,
+     0.018,
+     0,
+     0.084,
+     0.072,
+     0.078,
+     0.012,
+     0.051,
+     0.03,
+     0.027,
+     0.027,
+     0.033,
+     0.052,
+     0.011,
+     0.024,
+     0.02,
+     0,
+     0.2,
+     0.119,
+     0.119,
+     0.087,
+     0.113,
+     0.061,
+     0.036,
+     0.046,
+     0.052,
+     0.055,
+     0.055,
+     0.024,
+     0.042,
+     0.023,
+     0,
+     0.236,
+     0.093,
+     0.112,
+     0.109,
+     0.115,
+     0.146,
+     0.0649,
+     0.209,
+     0.124,
+     0.106,
+     0.052,
+     0.05,
+     0.078,
+     0.831
+    ],
+    "raw_units": "mJy",
+    "reference": "2022ApJ...938...28C",
+    "telescope": "VLA",
+    "upperlimit": [
+     true,
+     false,
+     false,
+     true,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     true,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     true,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   }
+  ],
+  "reference_alias": [
+   {
+    "human_readable_name": "Cendes et al. (2022)",
+    "name": "2022ApJ...938...28C"
+   }
+  ]
+ }
+}

@@ -1,0 +1,127 @@
+{
+ "identity": {
+  "aliases": [
+   "2020wey",
+   "AT2020wey",
+   "ATLAS20belb",
+   "Gaia20fck",
+   "ZTF20acitpfz"
+  ],
+  "dec_deg": 61.802538,
+  "default_name": "2020wey",
+  "otter_key": "6576388",
+  "otter_rev": "_lbpJR8e--I",
+  "ra_deg": 136.357958,
+  "snapshot_date": "2026-12-09"
+ },
+ "otter": {
+  "filter_alias": [
+   {
+    "filter_key": "15.0GHz",
+    "filter_name": "Ku",
+    "wave_eff": 19986163.866666663,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "6.0GHz",
+    "filter_name": "C",
+    "wave_eff": 49965409.666666664,
+    "wave_units": "nm"
+   }
+  ],
+  "name": {
+   "alias": [],
+   "default_name": "2020wey"
+  },
+  "photometry": [
+   {
+    "date": [
+     59152,
+     59258,
+     59859
+    ],
+    "date_format": [
+     "mjd",
+     "mjd",
+     "mjd"
+    ],
+    "filter_key": [
+     "15.0GHz",
+     "6.0GHz",
+     "6.0GHz"
+    ],
+    "obs_type": "radio",
+    "raw": [
+     0.014,
+     0.0408,
+     0.018
+    ],
+    "raw_err": [
+     0,
+     0.081,
+     0
+    ],
+    "raw_units": "mJy",
+    "reference": "2024ApJ...971..185C",
+    "telescope": "VLA",
+    "upperlimit": [
+     true,
+     false,
+     true
+    ],
+    "val_av": false,
+    "val_host": false,
+    "val_hostav": false,
+    "val_k": false,
+    "val_s": false
+   },
+   {
+    "date": [
+     59152,
+     59258,
+     59859
+    ],
+    "date_format": [
+     "mjd",
+     "mjd",
+     "mjd"
+    ],
+    "filter_key": [
+     "15.0GHz",
+     "6.0GHz",
+     "6.0GHz"
+    ],
+    "obs_type": "radio",
+    "raw": [
+     0.014,
+     0.0408,
+     0.018
+    ],
+    "raw_err": [
+     0,
+     0.081,
+     0
+    ],
+    "raw_units": "mJy",
+    "reference": "2024ApJ...971..185C",
+    "telescope": "VLA",
+    "upperlimit": [
+     true,
+     false,
+     true
+    ],
+    "val_av": false,
+    "val_host": false,
+    "val_hostav": false,
+    "val_k": false,
+    "val_s": false
+   }
+  ],
+  "reference_alias": [
+   {
+    "human_readable_name": "Cendes, Y. et al. (2024)",
+    "name": "2024ApJ...971..185C"
+   }
+  ]
+ }
+}

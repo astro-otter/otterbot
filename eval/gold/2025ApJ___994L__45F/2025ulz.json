@@ -1,0 +1,1044 @@
+{
+ "identity": {
+  "aliases": [
+   "2025ulz"
+  ],
+  "dec_deg": 30.90240833333333,
+  "default_name": "2025ulz",
+  "otter_key": "7418611",
+  "otter_rev": "_lbpJR8m---",
+  "ra_deg": 237.97583749999995,
+  "snapshot_date": "2026-12-09"
+ },
+ "otter": {
+  "classification": {
+   "value": [
+    {
+     "confidence": 3,
+     "object_class": "SN IIb",
+     "reference": [
+      "2025ApJ...994L..45F"
+     ]
+    }
+   ]
+  },
+  "filter_alias": [
+   {
+    "filter_key": "u",
+    "filter_name": "u",
+    "wave_eff": 356.178873530019,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "g",
+    "filter_name": "g",
+    "wave_eff": 471.887224624869,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "o",
+    "filter_name": "o",
+    "wave_eff": 686.626069039487,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "r",
+    "filter_name": "r",
+    "wave_eff": 618.519447674152,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "y",
+    "filter_name": "y",
+    "wave_eff": 963.330829950682,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "J",
+    "filter_name": "J",
+    "wave_eff": 1255.09183194479,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "I",
+    "filter_name": "I",
+    "wave_eff": 788.558706467662,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "z",
+    "filter_name": "z",
+    "wave_eff": 896.148833399243,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "i",
+    "filter_name": "i",
+    "wave_eff": 749.970417446469,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "F336W",
+    "filter_name": "F336W",
+    "wave_eff": 336,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "F110W",
+    "filter_name": "F110W",
+    "wave_eff": 110,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "F160W",
+    "filter_name": "F160W",
+    "wave_eff": 160,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "F606W",
+    "filter_name": "F606W",
+    "wave_eff": 606,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "0.82GHz",
+    "filter_name": "UHF",
+    "wave_eff": 365600558.5365854,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "1.28GHz",
+    "filter_name": "L",
+    "wave_eff": 234212857.81249997,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "3.06GHz",
+    "filter_name": "S",
+    "wave_eff": 97971391.50326796,
+    "wave_units": "nm"
+   }
+  ],
+  "name": {
+   "alias": [],
+   "default_name": "2025ulz"
+  },
+  "photometry": [
+   {
+    "date": [
+     60903.32,
+     60903.32,
+     60903.32,
+     60916.28,
+     60919.25,
+     60922.24,
+     60923.26,
+     60924.26,
+     60925.26
+    ],
+    "date_format": [
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd"
+    ],
+    "filter_key": [
+     "o",
+     "o",
+     "o",
+     "o",
+     "o",
+     "o",
+     "o",
+     "o",
+     "o"
+    ],
+    "obs_type": "uvoir",
+    "raw": [
+     21.48,
+     21.23,
+     21.61,
+     20.43,
+     17.85,
+     20.18,
+     20.12,
+     20.15,
+     19.46
+    ],
+    "raw_err": [
+     0,
+     0,
+     0.35,
+     0,
+     0,
+     0.29,
+     0,
+     0,
+     0
+    ],
+    "raw_units": "mag(AB)",
+    "reference": "2025ApJ...994L..45F",
+    "telescope": "ATLAS",
+    "upperlimit": [
+     true,
+     true,
+     false,
+     true,
+     true,
+     false,
+     true,
+     true,
+     true
+    ],
+    "val_av": false,
+    "val_host": false,
+    "val_hostav": false,
+    "val_k": false,
+    "val_s": false
+   },
+   {
+    "date": [
+     60908.28
+    ],
+    "date_format": [
+     "mjd"
+    ],
+    "filter_key": [
+     "r"
+    ],
+    "obs_type": "uvoir",
+    "raw": [
+     22.85
+    ],
+    "raw_err": [
+     0.15
+    ],
+    "raw_units": "mag(AB)",
+    "reference": "2025ApJ...994L..45F",
+    "telescope": "CFH",
+    "upperlimit": [
+     false
+    ],
+    "val_av": false,
+    "val_host": false,
+    "val_hostav": false,
+    "val_k": false,
+    "val_s": false
+   },
+   {
+    "date": [
+     60909.14,
+     60911.15
+    ],
+    "date_format": [
+     "mjd",
+     "mjd"
+    ],
+    "filter_key": [
+     "i",
+     "i"
+    ],
+    "obs_type": "uvoir",
+    "raw": [
+     23.1,
+     22
+    ],
+    "raw_err": [
+     0.25,
+     0.1
+    ],
+    "raw_units": "mag(AB)",
+    "reference": "2025ApJ...994L..45F",
+    "telescope": "COLIBRI",
+    "upperlimit": [
+     false,
+     false
+    ],
+    "val_av": false,
+    "val_host": false,
+    "val_hostav": false,
+    "val_k": false,
+    "val_s": false
+   },
+   {
+    "date": [
+     60908.9
+    ],
+    "date_format": [
+     "mjd"
+    ],
+    "filter_key": [
+     "r"
+    ],
+    "obs_type": "uvoir",
+    "raw": [
+     23.4
+    ],
+    "raw_err": [
+     0
+    ],
+    "raw_units": "mag(AB)",
+    "reference": "2025ApJ...994L..45F",
+    "telescope": "GTC",
+    "upperlimit": [
+     false
+    ],
+    "val_av": false,
+    "val_host": false,
+    "val_hostav": false,
+    "val_k": false,
+    "val_s": false
+   },
+   {
+    "date": [
+     60907.23,
+     60907.23
+    ],
+    "date_format": [
+     "mjd",
+     "mjd"
+    ],
+    "filter_key": [
+     "r",
+     "g"
+    ],
+    "obs_type": "uvoir",
+    "raw": [
+     22.6,
+     23
+    ],
+    "raw_err": [
+     0,
+     0
+    ],
+    "raw_units": "mag(AB)",
+    "reference": "2025ApJ...994L..45F",
+    "telescope": "Gemini",
+    "upperlimit": [
+     false,
+     false
+    ],
+    "val_av": false,
+    "val_host": false,
+    "val_hostav": false,
+    "val_k": false,
+    "val_s": false
+   },
+   {
+    "date": [
+     60929.67
+    ],
+    "date_format": [
+     "mjd"
+    ],
+    "filter_key": [
+     "r"
+    ],
+    "obs_type": "uvoir",
+    "raw": [
+     20.82
+    ],
+    "raw_err": [
+     0.11
+    ],
+    "raw_units": "mag(AB)",
+    "reference": "2025ApJ...994L..45F",
+    "telescope": "HCT",
+    "upperlimit": [
+     false
+    ],
+    "val_av": false,
+    "val_host": false,
+    "val_hostav": false,
+    "val_k": false,
+    "val_s": false
+   },
+   {
+    "date": [
+     60909.94,
+     60910.17,
+     60914.82,
+     60915.47
+    ],
+    "date_format": [
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd"
+    ],
+    "filter_key": [
+     "F110W",
+     "F160W",
+     "F110W",
+     "F160W"
+    ],
+    "obs_type": "uvoir",
+    "raw": [
+     22.87,
+     22.15,
+     21.81,
+     21.79
+    ],
+    "raw_err": [
+     0.23,
+     0.3,
+     0.02,
+     0.05
+    ],
+    "raw_units": "mag(AB)",
+    "reference": "2025ApJ...994L..45F",
+    "telescope": "Hubble WFC3/IR",
+    "upperlimit": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "val_av": false,
+    "val_host": false,
+    "val_hostav": false,
+    "val_k": false,
+    "val_s": false
+   },
+   {
+    "date": [
+     60909.84,
+     60913.9
+    ],
+    "date_format": [
+     "mjd",
+     "mjd"
+    ],
+    "filter_key": [
+     "F336W",
+     "F606W"
+    ],
+    "obs_type": "uvoir",
+    "raw": [
+     23.85,
+     22.03
+    ],
+    "raw_err": [
+     0.3,
+     0.03
+    ],
+    "raw_units": "mag(AB)",
+    "reference": "2025ApJ...994L..45F",
+    "telescope": "Hubble WFC3/UVIS",
+    "upperlimit": [
+     false,
+     false
+    ],
+    "val_av": false,
+    "val_host": false,
+    "val_hostav": false,
+    "val_k": false,
+    "val_s": false
+   },
+   {
+    "date": [
+     60907.63
+    ],
+    "date_format": [
+     "mjd"
+    ],
+    "filter_key": [
+     "r"
+    ],
+    "obs_type": "uvoir",
+    "raw": [
+     22.8
+    ],
+    "raw_err": [
+     0.3
+    ],
+    "raw_units": "mag(AB)",
+    "reference": "2025ApJ...994L..45F",
+    "telescope": "JinShan",
+    "upperlimit": [
+     false
+    ],
+    "val_av": false,
+    "val_host": false,
+    "val_hostav": false,
+    "val_k": false,
+    "val_s": false
+   },
+   {
+    "date": [
+     60909.2,
+     60909.21,
+     60917.19,
+     60917.22
+    ],
+    "date_format": [
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd"
+    ],
+    "filter_key": [
+     "i",
+     "r",
+     "z",
+     "i"
+    ],
+    "obs_type": "uvoir",
+    "raw": [
+     22.96,
+     22.9,
+     20.4,
+     20.28
+    ],
+    "raw_err": [
+     0,
+     0,
+     0.08,
+     0.09
+    ],
+    "raw_units": "mag(AB)",
+    "reference": "2025ApJ...994L..45F",
+    "telescope": "MMT",
+    "upperlimit": [
+     true,
+     true,
+     false,
+     false
+    ],
+    "val_av": false,
+    "val_host": false,
+    "val_hostav": false,
+    "val_k": false,
+    "val_s": false
+   },
+   {
+    "date": [
+     60932,
+     60932,
+     60908,
+     60915,
+     60931
+    ],
+    "date_format": [
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd"
+    ],
+    "filter_key": [
+     "0.82GHz",
+     "1.28GHz",
+     "3.06GHz",
+     "3.06GHz",
+     "3.06GHz"
+    ],
+    "obs_type": "radio",
+    "raw": [
+     185,
+     186,
+     59,
+     83,
+     76
+    ],
+    "raw_err": [
+     44,
+     18,
+     5,
+     6,
+     9
+    ],
+    "raw_units": "uJy",
+    "reference": "2025ApJ...994L..45F",
+    "telescope": "MeerKAT",
+    "upperlimit": [
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "val_av": false,
+    "val_host": false,
+    "val_hostav": false,
+    "val_k": false,
+    "val_s": false
+   },
+   {
+    "date": [
+     60907.88
+    ],
+    "date_format": [
+     "mjd"
+    ],
+    "filter_key": [
+     "r"
+    ],
+    "obs_type": "uvoir",
+    "raw": [
+     23.2
+    ],
+    "raw_err": [
+     0.2
+    ],
+    "raw_units": "mag(AB)",
+    "reference": "2025ApJ...994L..45F",
+    "telescope": "NOT",
+    "upperlimit": [
+     false
+    ],
+    "val_av": false,
+    "val_host": false,
+    "val_hostav": false,
+    "val_k": false,
+    "val_s": false
+   },
+   {
+    "date": [
+     60904.22,
+     60905.19,
+     60905.24
+    ],
+    "date_format": [
+     "mjd",
+     "mjd",
+     "mjd"
+    ],
+    "filter_key": [
+     "r",
+     "g",
+     "r"
+    ],
+    "obs_type": "uvoir",
+    "raw": [
+     21.01,
+     20.99,
+     21.29
+    ],
+    "raw_err": [
+     0,
+     0.13,
+     0.13
+    ],
+    "raw_units": "mag(AB)",
+    "reference": "2025ApJ...994L..45F",
+    "telescope": "P48",
+    "upperlimit": [
+     true,
+     false,
+     false
+    ],
+    "val_av": false,
+    "val_host": false,
+    "val_hostav": false,
+    "val_k": false,
+    "val_s": false
+   },
+   {
+    "date": [
+     60904.23,
+     60907.3,
+     60907.31,
+     60907.33,
+     60907.34,
+     60909.26,
+     60910.26,
+     60911.26,
+     60912.26
+    ],
+    "date_format": [
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd"
+    ],
+    "filter_key": [
+     "y",
+     "g",
+     "r",
+     "I",
+     "z",
+     "i",
+     "i",
+     "i",
+     "i"
+    ],
+    "obs_type": "uvoir",
+    "raw": [
+     19.7,
+     22.9,
+     22.2,
+     21.8,
+     21.4,
+     22.4,
+     22.5,
+     22.1,
+     21.6
+    ],
+    "raw_err": [
+     0,
+     0.4,
+     0.2,
+     0.2,
+     0.2,
+     0.3,
+     0.3,
+     0.2,
+     0.1
+    ],
+    "raw_units": "mag(AB)",
+    "reference": "2025ApJ...994L..45F",
+    "telescope": "PS",
+    "upperlimit": [
+     true,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "val_av": false,
+    "val_host": false,
+    "val_hostav": false,
+    "val_k": false,
+    "val_s": false
+   },
+   {
+    "date": [
+     60907.31
+    ],
+    "date_format": [
+     "mjd"
+    ],
+    "filter_key": [
+     "r"
+    ],
+    "obs_type": "uvoir",
+    "raw": [
+     22.05
+    ],
+    "raw_err": [
+     0.2
+    ],
+    "raw_units": "mag(AB)",
+    "reference": "2025ApJ...994L..45F",
+    "telescope": "PS1",
+    "upperlimit": [
+     false
+    ],
+    "val_av": false,
+    "val_host": false,
+    "val_hostav": false,
+    "val_k": false,
+    "val_s": false
+   },
+   {
+    "date": [
+     60914.99,
+     60915,
+     60915.01
+    ],
+    "date_format": [
+     "mjd",
+     "mjd",
+     "mjd"
+    ],
+    "filter_key": [
+     "r",
+     "i",
+     "z"
+    ],
+    "obs_type": "uvoir",
+    "raw": [
+     21.04,
+     21.04,
+     20.76
+    ],
+    "raw_err": [
+     0,
+     0.28,
+     0
+    ],
+    "raw_units": "mag(AB)",
+    "reference": "2025ApJ...994L..45F",
+    "telescope": "SOAR",
+    "upperlimit": [
+     true,
+     false,
+     true
+    ],
+    "val_av": false,
+    "val_host": false,
+    "val_hostav": false,
+    "val_k": false,
+    "val_s": false
+   },
+   {
+    "date": [
+     60912.86,
+     60912.88,
+     60924.82,
+     60924.83
+    ],
+    "date_format": [
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd"
+    ],
+    "filter_key": [
+     "r",
+     "i",
+     "r",
+     "i"
+    ],
+    "obs_type": "uvoir",
+    "raw": [
+     21.45,
+     21.37,
+     20.64,
+     20.7
+    ],
+    "raw_err": [
+     0.44,
+     0.28,
+     0.23,
+     0.23
+    ],
+    "raw_units": "mag(AB)",
+    "reference": "2025ApJ...994L..45F",
+    "telescope": "STEP",
+    "upperlimit": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "val_av": false,
+    "val_host": false,
+    "val_hostav": false,
+    "val_k": false,
+    "val_s": false
+   },
+   {
+    "date": [
+     60908.91,
+     60908.92
+    ],
+    "date_format": [
+     "mjd",
+     "mjd"
+    ],
+    "filter_key": [
+     "r",
+     "i"
+    ],
+    "obs_type": "uvoir",
+    "raw": [
+     21.72,
+     21.62
+    ],
+    "raw_err": [
+     0,
+     0
+    ],
+    "raw_units": "mag(AB)",
+    "reference": "2025ApJ...994L..45F",
+    "telescope": "STEP/T80N",
+    "upperlimit": [
+     true,
+     true
+    ],
+    "val_av": false,
+    "val_host": false,
+    "val_hostav": false,
+    "val_k": false,
+    "val_s": false
+   },
+   {
+    "date": [
+     60931.81,
+     60931.82
+    ],
+    "date_format": [
+     "mjd",
+     "mjd"
+    ],
+    "filter_key": [
+     "i",
+     "r"
+    ],
+    "obs_type": "uvoir",
+    "raw": [
+     20.41,
+     20.77
+    ],
+    "raw_err": [
+     0.18,
+     0.21
+    ],
+    "raw_units": "mag(AB)",
+    "reference": "2025ApJ...994L..45F",
+    "telescope": "T80",
+    "upperlimit": [
+     false,
+     false
+    ],
+    "val_av": false,
+    "val_host": false,
+    "val_hostav": false,
+    "val_k": false,
+    "val_s": false
+   },
+   {
+    "date": [
+     60901.64,
+     60901.67,
+     60907.6,
+     60907.61,
+     60907.65
+    ],
+    "date_format": [
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd"
+    ],
+    "filter_key": [
+     "u",
+     "g",
+     "g",
+     "r",
+     "u"
+    ],
+    "obs_type": "uvoir",
+    "raw": [
+     22.1,
+     22.4,
+     22.71,
+     22.78,
+     23.24
+    ],
+    "raw_err": [
+     0,
+     0,
+     0.1,
+     0.16,
+     0.24
+    ],
+    "raw_units": "mag(AB)",
+    "reference": "2025ApJ...994L..45F",
+    "telescope": "WFST",
+    "upperlimit": [
+     true,
+     true,
+     false,
+     false,
+     false
+    ],
+    "val_av": false,
+    "val_host": false,
+    "val_hostav": false,
+    "val_k": false,
+    "val_s": false
+   },
+   {
+    "date": [
+     60906.13
+    ],
+    "date_format": [
+     "mjd"
+    ],
+    "filter_key": [
+     "J"
+    ],
+    "obs_type": "uvoir",
+    "raw": [
+     19.3
+    ],
+    "raw_err": [
+     0
+    ],
+    "raw_units": "mag(AB)",
+    "reference": "2025ApJ...994L..45F",
+    "telescope": "WINTER",
+    "upperlimit": [
+     true
+    ],
+    "val_av": false,
+    "val_host": false,
+    "val_hostav": false,
+    "val_k": false,
+    "val_s": false
+   },
+   {
+    "date": [
+     60905.82,
+     60905.82,
+     60906.84,
+     60906.84
+    ],
+    "date_format": [
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd"
+    ],
+    "filter_key": [
+     "r",
+     "g",
+     "r",
+     "g"
+    ],
+    "obs_type": "uvoir",
+    "raw": [
+     21.43,
+     21.25,
+     21.83,
+     22.08
+    ],
+    "raw_err": [
+     0.06,
+     0.03,
+     0.06,
+     0.09
+    ],
+    "raw_units": "mag(AB)",
+    "reference": "2025ApJ...994L..45F",
+    "telescope": "Wendelstein",
+    "upperlimit": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "val_av": false,
+    "val_host": false,
+    "val_hostav": false,
+    "val_k": false,
+    "val_s": false
+   }
+  ],
+  "reference_alias": [
+   {
+    "human_readable_name": "Franz, Noah et al. (2025)",
+    "name": "2025ApJ...994L..45F"
+   }
+  ]
+ }
+}
