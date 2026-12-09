@@ -49,6 +49,8 @@ class Row:
     telescope: str | None
     instrument: str | None
     table_id: str
+    extra_errors: bool = False
+    year_carried: bool = False
 
 
 @dataclass
@@ -167,11 +169,62 @@ def _filter_for(spec: dict, row: list[str], instrument: str | None):
     }
 
 
-def table_rows(t: Table, tp: dict, report: BuildReport, default_obj: str | None):
+def _reference_mjd(cell: str) -> float | None:
+    """A reference date written as MJD, ISO, or '2019 May 24'"""
+    for fmt in ("iso", "ymd_text", "mjd"):
+        mjd = parse_date(cell, fmt)
+        if mjd is not None and 30000 < mjd < 80000:
+            return mjd
+    return None
+
+
+class _Dates:
+    """MJDs for the date cells of one table, carrying a missing year forward"""
+
+    def __init__(self, tp: dict, discovery_mjd):
+        self.tp = tp
+        self.discovery_mjd = discovery_mjd or (lambda obj: None)
+        self.last_year = {}
+        self.year_carried = False
+
+    def __call__(self, row: list[str], column: int, obj: str):
+        tp, fmt = self.tp, self.tp["date_format"]
+        cell = _cell(row, column)
+        offset = tp.get("date_offset_mjd")
+        if fmt == "phase":
+            ref = tp.get("phase_reference") or "offset"
+            if ref == "column":
+                offset = _reference_mjd(_cell(row, tp.get("date_reference_column")))
+            elif ref == "discovery":
+                offset = self.discovery_mjd(obj)
+            if offset is None:
+                return None, "no reference epoch"
+        year = re.search(r"\b(1[89]|20)\d\d\b", cell)
+        if year:
+            self.last_year[column] = int(year.group(0))
+        # tables often give the year only on the first date of a run of dates
+        default = None
+        if fmt == "ymd_text" and not year and self.last_year.get(column):
+            default = self.last_year[column]
+        mjd = parse_date(cell, fmt, offset, default_year=default)
+        if mjd is None:
+            return None, "unparsed date"
+        self.year_carried |= default is not None
+        return mjd, None
+
+
+def table_rows(
+    t: Table,
+    tp: dict,
+    report: BuildReport,
+    default_obj: str | None,
+    discovery_mjd=None,
+):
     """Yield Row objects for one table plan"""
     id_cols = (
         [
             tp.get("date_column"),
+            tp.get("date_reference_column"),
             tp.get("object_column"),
             tp.get("telescope_column"),
             tp.get("instrument_column"),
@@ -180,6 +233,7 @@ def table_rows(t: Table, tp: dict, report: BuildReport, default_obj: str | None)
         + [m.get("filter_column") for m in tp["measurements"]]
     )
     rows = _carry(t.rows, id_cols)
+    dates = _Dates(tp, discovery_mjd)
     for i, row in enumerate(rows):
         ref = _cell(row, tp.get("reference_column"))
         if ref and not _THIS_WORK.match(ref):
@@ -194,18 +248,22 @@ def table_rows(t: Table, tp: dict, report: BuildReport, default_obj: str | None)
         if not obj:
             report.rows_skipped["no object"] += len(tp["measurements"])
             continue
-        mjd = parse_date(
-            _cell(row, tp["date_column"]), tp["date_format"], tp.get("date_offset_mjd")
-        )
-        if mjd is None:
-            report.rows_skipped["unparsed date"] += len(tp["measurements"])
-            continue
         tel = _cell(row, tp.get("telescope_column")) or tp.get("telescope")
         inst = _cell(row, tp.get("instrument_column")) or tp.get("instrument")
         for spec in tp["measurements"]:
-            m = parse_measurement(_cell(row, spec["value_column"]))
+            cell = _cell(row, spec["value_column"])
+            m = parse_measurement(cell)
             if m is None or m.value is None:
-                continue  # empty cell: band not observed at this epoch
+                if cell and m is None:  # empty cells are bands not observed
+                    report.rows_skipped["unparsed value"] += 1
+                continue
+            date_col = spec.get("date_column")
+            mjd, why = dates(
+                row, tp["date_column"] if date_col is None else date_col, obj
+            )
+            if mjd is None:
+                report.rows_skipped[why] += 1
+                continue
             if spec.get("error_column") is not None:
                 e = parse_measurement(_cell(row, spec["error_column"]))
                 if e is not None and e.value is not None and m.err is None:
@@ -234,6 +292,8 @@ def table_rows(t: Table, tp: dict, report: BuildReport, default_obj: str | None)
                 telescope=tel or None,
                 instrument=inst or None,
                 table_id=t.id,
+                extra_errors=bool(m.extra_errors),
+                year_carried=dates.year_carried,
             )
 
 
@@ -262,13 +322,22 @@ def _dataset_provenance(t: Table, tp: dict, rows: list[Row]) -> list[dict]:
         }
     ]
     if tp["date_format"] in ("phase", "mjd_offset", "jd_offset"):
+        ref = tp.get("phase_reference") or "offset"
+        if tp["date_format"] != "phase" or ref == "offset":
+            how = f"column {tp['date_column']} + {tp['date_offset_mjd']}"
+        elif ref == "column":
+            how = (
+                f"column {tp['date_column']} (days) + the date in column "
+                f"{tp.get('date_reference_column')} of the same row"
+            )
+        else:
+            how = f"column {tp['date_column']} (days) + each object's discovery date"
         prov.append(
             {
                 "field": "date",
                 "status": "derived",
                 "source": where,
-                "method": f"MJD = column {tp['date_column']} + {tp['date_offset_mjd']}"
-                f" ({tp['date_format']})",
+                "method": f"MJD = {how} ({tp['date_format']})",
                 "quote": tp["date_offset_evidence"].get("quote"),
                 "location": tp["date_offset_evidence"].get("location"),
                 "extractor": EXTRACTOR,
@@ -280,7 +349,12 @@ def _dataset_provenance(t: Table, tp: dict, rows: list[Row]) -> list[dict]:
                 "field": "date",
                 "status": "derived",
                 "source": where,
-                "method": f"converted {tp['date_format']} dates to MJD with astropy",
+                "method": f"converted {tp['date_format']} dates to MJD with astropy"
+                + (
+                    "; dates without a year take it from the nearest row above"
+                    if any(r.year_carried for r in rows)
+                    else ""
+                ),
                 "extractor": EXTRACTOR,
             }
         )
@@ -295,6 +369,17 @@ def _dataset_provenance(t: Table, tp: dict, rows: list[Row]) -> list[dict]:
         )
     if any(r.raw_units in ("mag(AB)", "vega") for r in rows):
         prov += _mag_system_provenance(tp, where)
+    if any(r.extra_errors for r in rows):
+        prov.append(
+            {
+                "field": "raw_err",
+                "status": "derived",
+                "source": where,
+                "method": "cells give several ± terms; raw_err is the first "
+                "(statistical) one and the others (e.g. systematic) are not stored",
+                "extractor": EXTRACTOR,
+            }
+        )
     for k in FLAG_KEYS:
         f = tp["flags"][k]
         if f["value"] is not None:
@@ -367,12 +452,17 @@ def build_documents(
     objects = {o["name"]: o for o in plan.get("objects", [])}
     default_obj = next(iter(objects)) if len(objects) == 1 else None
 
+    def discovery_mjd(obj):
+        meta = objects.get(obj) or _match_object(obj, objects)
+        date = (meta or {}).get("discovery_date")
+        return parse_date(date, "iso") if date else None
+
     per_obj = defaultdict(list)  # obj -> [(table, plan, rows)]
     for tp in plan.get("tables", []):
         if not tp.get("use") or tp["table_id"] not in tables:
             continue
         t = tables[tp["table_id"]]
-        rows = list(table_rows(t, tp, report, default_obj))
+        rows = list(table_rows(t, tp, report, default_obj, discovery_mjd))
         report.tables_used.append(t.id)
         by_obj = defaultdict(list)
         for r in rows:
@@ -393,6 +483,9 @@ def build_documents(
         report.needs_human += [f"{obj}: {p}" for p in problems]
         report.rows_built += sum(len(r) for _, _, r in chunks)
         docs.append(doc)
+    report.needs_human += [
+        f"{n} rows skipped: {why}" for why, n in sorted(report.rows_skipped.items())
+    ]
     return docs, report
 
 

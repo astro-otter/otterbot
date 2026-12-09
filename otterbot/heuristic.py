@@ -123,6 +123,8 @@ def plan_table(t: Table, default_object: str | None) -> dict:
         "date_column": 0,
         "date_format": "mjd",
         "date_offset_mjd": None,
+        "phase_reference": "offset",
+        "date_reference_column": None,
         "date_offset_evidence": empty_evidence(),
         "measurements": [],
         "telescope": None,
@@ -264,6 +266,7 @@ def plan_table(t: Table, default_object: str | None) -> dict:
         base["reason"] = "no measurement columns recognized"
         return base
     for m in good:
+        m["date_column"] = None
         # a system named in the header or caption; otherwise the builder assumes
         stated = m["mag_system"] is not None
         m["mag_system_basis"] = "table" if stated else None

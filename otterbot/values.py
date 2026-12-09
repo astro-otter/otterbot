@@ -23,6 +23,8 @@ class Measurement:
     err_lower: float | None = None
     upperlimit: bool = False
     lowerlimit: bool = False
+    # further ± terms after the first (e.g. a systematic error), not used
+    extra_errors: tuple = ()
 
 
 _MISSING = {"", "-", "--", "---", "…", "...", "n/a", "na", "nan", "null", "–", "—"}
@@ -56,12 +58,12 @@ def parse_measurement(cell: str) -> Measurement | None:
     elif s.startswith((">", "≥", "≳")):
         lower, s = True, s.lstrip(">≥≳= ").strip()
 
-    # value ± err
-    m = re.fullmatch(rf"({_NUM}|{_SCI})\s*±\s*({_NUM}|{_SCI})", s)
+    # value ± err, or value ± stat ± sys ...: the first term is the uncertainty
+    m = re.fullmatch(rf"({_NUM}|{_SCI})(\s*±\s*({_NUM}|{_SCI}))+", s)
     if m:
-        parts = re.split(r"±", s)
-        v, e = _to_float(parts[0]), _to_float(parts[1])
-        return Measurement(v, e, e, e, upper, lower)
+        parts = [_to_float(p) for p in re.split(r"±", s)]
+        v, e = parts[0], parts[1]
+        return Measurement(v, e, e, e, upper, lower, tuple(parts[2:]))
 
     # value +eu/-el (asymmetric)
     m = re.fullmatch(rf"({_NUM})\s*\+\s*({_NUM})\s*/\s*-\s*({_NUM})", s)
@@ -109,7 +111,12 @@ _MONTHS = {
 }
 
 
-def parse_date(cell: str, fmt: str, offset_mjd: float | None = None) -> float | None:
+def parse_date(
+    cell: str,
+    fmt: str,
+    offset_mjd: float | None = None,
+    default_year: int | None = None,
+) -> float | None:
     """
     Convert a date cell to MJD.
 
@@ -143,13 +150,13 @@ def parse_date(cell: str, fmt: str, offset_mjd: float | None = None) -> float | 
                 Time(s.replace(" ", "T") if "T" not in s and ":" in s else s).mjd
             )
         if fmt == "ymd_text":
-            return _ymd_text(s)
+            return _ymd_text(s, default_year)
     except (ValueError, TypeError):
         return None
     return None
 
 
-def _ymd_text(s: str) -> float | None:
+def _ymd_text(s: str, default_year: int | None = None) -> float | None:
     """'2019 May 24', '2019 May 24.46', '2019-05-24', '24 May 2019', '2019/05/24'"""
     s = s.replace(",", " ").replace("/", " ").replace("-", " ").replace(".", " . ")
     toks = [t for t in s.split() if t]
@@ -174,6 +181,7 @@ def _ymd_text(s: str) -> float | None:
                 month = int(float(t))
             elif day is None:
                 day = float(t)
+    year = year if year is not None else default_year
     if None in (year, month, day):
         return None
     frac = day - math.floor(day)

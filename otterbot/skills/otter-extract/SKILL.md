@@ -38,10 +38,20 @@ new in this paper**. Set `use: false`, with a reason, for:
   date) over a phase column. Use `ymd_text` for dates like "2019 May 24.5",
   `mjd_offset` / `jd_offset` when the header subtracts a constant ("MJD − 58000";
   `date_offset_mjd` is then 58000, or the JD constant minus 2400000.5), and
-  `phase` only when no absolute date exists. For `phase`, `date_offset_mjd` is the
-  MJD of the reference epoch and `date_offset_evidence` must quote the sentence
-  that defines it (e.g. "phases are relative to the discovery on MJD 58600.1").
-  If the reference epoch is not stated, do not use the table.
+  `phase` only when no absolute date exists. For `phase`, set `phase_reference`:
+  `offset` when one epoch applies to the whole table (`date_offset_mjd` is its
+  MJD); `column` when each row's reference date is in a column
+  (`date_reference_column`, e.g. a "Discovery" column); `discovery` when each
+  object's phase counts from its own discovery date (give `discovery_date` for
+  every object). In every case `date_offset_evidence` must quote the sentence
+  that defines the reference (e.g. "phases are relative to the discovery on MJD
+  58600.1", "δt is the time since discovery"). If the reference epoch is not
+  stated, do not use the table. Otherwise use `offset` for the non-phase
+  formats and leave `date_reference_column` null.
+- A table that pairs each value column with its own date column ("Epoch 1 flux",
+  "Epoch 1 MJD", "Epoch 2 flux", ...) gives each measurement its own
+  `date_column`; otherwise a measurement's `date_column` is null and the table's
+  is used.
 - `measurements`: one entry per value column. A wide table (one column per band)
   gets one entry per band with `filter` set; a long table (a band column and a
   value column) gets one entry with `filter_column` set. Radio tables give the
@@ -99,7 +109,10 @@ paper, RA/Dec (J2000, written as `hh:mm:ss.ss` / `+dd:mm:ss.s` or decimal
 degrees, whatever form the paper uses), redshift, classification (e.g. `TDE`, `SN Ia`,
 `SN IIb`, `GRB`) and discovery date (ISO). Each stated value needs a verbatim
 `quote` and `location` like the flags; leave a value null if the paper does not
-give it.
+give it. A classification the paper gives for a whole sample ("we
+present radio observations of 20 optically selected TDEs") applies to each
+object in it; quote that sentence. Objects the paper calls candidates keep a
+null classification unless it classifies them.
 
 ## Output
 

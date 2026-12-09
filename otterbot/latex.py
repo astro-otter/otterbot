@@ -326,11 +326,14 @@ def _expand_multicolumn(cells: list[str]) -> tuple[list[str], bool]:
     return out, len(cells) == 1 and spans[0] > 1
 
 
+_RULES = re.compile(r"\\(hline|toprule|midrule|bottomrule|cline\{[^}]*\})")
+
+
 def _parse_rows(raw_rows: list[str]):
     """Clean rows; full-width multicolumn rows become group labels"""
     rows, groups, group = [], [], None
     for raw in raw_rows:
-        raw = re.sub(r"\\(hline|toprule|midrule|bottomrule|cline\{[^}]*\})", "", raw)
+        raw = _RULES.sub("", raw)
         if not raw.strip() or not clean(raw).strip():
             continue
         cells, full = _expand_multicolumn(_split_cells(raw))
@@ -377,6 +380,26 @@ def _deluxetable(body: str):
     return caption, header, rows, groups, notes.strip()
 
 
+_LT_MARK = re.compile(r"\\(endfirsthead|endhead|endfoot|endlastfoot)\b")
+
+
+def _longtable_sections(inner: str) -> str:
+    r"""
+    A longtable repeats its header on every page and may have footers:
+    ``first header \endfirsthead  repeated header \endhead  footer \endfoot
+    data``. Keep the first header and the data, joined by a header break.
+    """
+    marks = list(_LT_MARK.finditer(inner))
+    if not marks:
+        return inner
+    names = [m.group(1) for m in marks]
+    head_mark = "endfirsthead" if "endfirsthead" in names else "endhead"
+    hm = marks[names.index(head_mark)] if head_mark in names else None
+    header = inner[: hm.start()] if hm else ""
+    data = inner[marks[-1].end() :]
+    return header + "\n\\midrule\n" + data
+
+
 def _tabular(body: str):
     cap = re.search(r"\\caption\s*(\[[^\]]*\])?\s*\{", body)
     caption = clean(_braced(body, cap.end() - 1)[0]) if cap else ""
@@ -391,7 +414,7 @@ def _tabular(body: str):
         endm = re.search(r"\\end\{" + re.escape(tm.group(1)) + r"\}", inner)
         inner = inner[: endm.start()] if endm else inner
     inner = re.sub(r"\\caption\s*\{.*?\}\s*\\\\", "", inner, flags=re.S)
-    inner = re.sub(r"\\end(first)?head", lambda m: r"\midrule", inner)
+    inner = _longtable_sections(inner)
     # header = everything before the first \midrule (booktabs) or the
     # second \hline, if present
     split_at = None
@@ -418,6 +441,7 @@ def _tabular(body: str):
             )
     header = []
     for h in head_rows:
+        h = _RULES.sub("", h)
         cells, _ = _expand_multicolumn(_split_cells(h))
         if any(clean(c) for c in cells):
             header.append([clean(c) for c in cells])

@@ -51,6 +51,11 @@ _MEASUREMENT = {
     "type": "object",
     "properties": {
         "value_column": {"type": "integer"},
+        "date_column": {
+            "type": ["integer", "null"],
+            "description": "this column's own date column, when the table pairs "
+            "each value column with a date column; null to use the table's",
+        },
         "error_column": _COLREF,
         "filter": {
             "type": ["string", "null"],
@@ -97,6 +102,7 @@ _MEASUREMENT = {
     },
     "required": [
         "value_column",
+        "date_column",
         "error_column",
         "filter",
         "filter_column",
@@ -151,6 +157,14 @@ _TABLE = {
             "description": "MJD to add for *_offset and phase formats",
         },
         "date_offset_evidence": _EVIDENCE,
+        "phase_reference": {
+            "type": "string",
+            "enum": ["offset", "column", "discovery"],
+            "description": "for phase dates, where the reference epoch comes from: "
+            "offset = date_offset_mjd; column = date_reference_column (one "
+            "reference date per row); discovery = each object's discovery_date",
+        },
+        "date_reference_column": _COLREF,
         "measurements": {"type": "array", "items": _MEASUREMENT},
         "telescope": {"type": ["string", "null"]},
         "telescope_column": _COLREF,
@@ -180,6 +194,8 @@ _TABLE = {
         "date_format",
         "date_offset_mjd",
         "date_offset_evidence",
+        "phase_reference",
+        "date_reference_column",
         "measurements",
         "telescope",
         "telescope_column",
