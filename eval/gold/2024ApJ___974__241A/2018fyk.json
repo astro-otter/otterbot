@@ -1,0 +1,164 @@
+{
+ "identity": {
+  "aliases": [
+   "2018fyk",
+   "ASASSN-18ul",
+   "AT 2018fyk",
+   "AT2018fyk",
+   "Gaia18cyc",
+   "at2018fyk"
+  ],
+  "dec_deg": -44.8648617073,
+  "default_name": "2018fyk",
+  "otter_key": "6575996",
+  "otter_rev": "_lbpJTVa--H",
+  "ra_deg": 342.567048071,
+  "snapshot_date": "2026-12-09"
+ },
+ "otter": {
+  "filter_alias": [
+   {
+    "filter_key": "887.5MHz",
+    "filter_name": "UHF",
+    "freq_eff": 887.5,
+    "freq_units": "MHz"
+   },
+   {
+    "filter_key": "3000.0MHz",
+    "filter_name": "S",
+    "freq_eff": 3000,
+    "freq_units": "MHz"
+   }
+  ],
+  "name": {
+   "alias": [],
+   "default_name": "2018fyk"
+  },
+  "photometry": [
+   {
+    "corr_av": false,
+    "corr_host": false,
+    "corr_hostav": false,
+    "corr_k": false,
+    "corr_s": false,
+    "date": [
+     "58788.23",
+     "59703.23"
+    ],
+    "date_format": [
+     "mjd",
+     "mjd"
+    ],
+    "filter_key": [
+     "887.5MHz",
+     "887.5MHz"
+    ],
+    "obs_type": "radio",
+    "raw": [
+     0.6,
+     0.4
+    ],
+    "raw_err": [
+     0,
+     0
+    ],
+    "raw_units": "mJy",
+    "reference": "2024ApJ...974..241A",
+    "telescope": "RACS",
+    "upperlimit": [
+     true,
+     true
+    ]
+   },
+   {
+    "corr_av": false,
+    "corr_host": false,
+    "corr_hostav": false,
+    "corr_k": false,
+    "corr_s": false,
+    "date": [
+     "58886.23",
+     "58887.23",
+     "58889.23",
+     "58890.23",
+     "59096.23",
+     "59393.23",
+     "59418.23",
+     "59449.23",
+     "60131.23",
+     "60132.23"
+    ],
+    "date_format": [
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd"
+    ],
+    "filter_key": [
+     "3000.0MHz",
+     "3000.0MHz",
+     "3000.0MHz",
+     "3000.0MHz",
+     "3000.0MHz",
+     "3000.0MHz",
+     "3000.0MHz",
+     "3000.0MHz",
+     "3000.0MHz",
+     "3000.0MHz"
+    ],
+    "obs_type": "radio",
+    "raw": [
+     0.7,
+     0.5,
+     0.5,
+     0.5,
+     0.6,
+     0.5,
+     0.4,
+     0.5,
+     0.7,
+     0.5
+    ],
+    "raw_err": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "raw_units": "mJy",
+    "reference": "2024ApJ...974..241A",
+    "telescope": "VLASS",
+    "upperlimit": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ]
+   }
+  ],
+  "reference_alias": [
+   {
+    "human_readable_name": "Anumarlapudi, Akash et al. (2024)",
+    "name": "2024ApJ...974..241A"
+   }
+  ]
+ }
+}

@@ -1,0 +1,237 @@
+{
+ "identity": {
+  "aliases": [
+   "OGLE 17aaj",
+   "OGLE17aaj"
+  ],
+  "dec_deg": -71.07102777777777,
+  "default_name": "OGLE17aaj",
+  "otter_key": "6576390",
+  "otter_rev": "_lN0hoA----",
+  "ra_deg": 29.103875,
+  "snapshot_date": "2026-12-09"
+ },
+ "otter": {
+  "filter_alias": [
+   {
+    "filter_key": "1.42GHz",
+    "filter_name": "L",
+    "wave_eff": 211121449.29577464,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "1.36GHz",
+    "filter_name": "L",
+    "wave_eff": 220435630.88235292,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "2.1GHz",
+    "filter_name": "S",
+    "wave_eff": 142758313.3333333,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "5.5GHz",
+    "filter_name": "C",
+    "wave_eff": 54507719.63636363,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "9.0GHz",
+    "filter_name": "X",
+    "wave_eff": 33310273.111111104,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "17.0GHz",
+    "filter_name": "Ku",
+    "wave_eff": 17634850.470588233,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "19.0GHz",
+    "filter_name": "K",
+    "wave_eff": 15778550.421052631,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "0.82GHz",
+    "filter_name": "UHF",
+    "wave_eff": 365600558.5365854,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "0.824GHz",
+    "filter_name": "UHF",
+    "wave_eff": 363825798.5436893,
+    "wave_units": "nm"
+   }
+  ],
+  "name": {
+   "alias": [],
+   "default_name": "OGLE17aaj"
+  },
+  "photometry": [
+   {
+    "date": [
+     58978,
+     58985,
+     59313
+    ],
+    "date_format": [
+     "mjd",
+     "mjd",
+     "mjd"
+    ],
+    "filter_key": [
+     "1.42GHz",
+     "1.42GHz",
+     "1.42GHz"
+    ],
+    "obs_type": "radio",
+    "raw": [
+     0.3,
+     0.3,
+     0.3
+    ],
+    "raw_err": [
+     0,
+     0,
+     0
+    ],
+    "raw_units": "mJy",
+    "reference": "2024ApJ...971..185C",
+    "telescope": "ASKAP",
+    "upperlimit": [
+     true,
+     true,
+     true
+    ],
+    "val_av": false,
+    "val_host": false,
+    "val_hostav": false,
+    "val_k": false,
+    "val_s": false
+   },
+   {
+    "date": [
+     59678,
+     59678,
+     59678,
+     59678,
+     59678
+    ],
+    "date_format": [
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd"
+    ],
+    "filter_key": [
+     "2.1GHz",
+     "5.5GHz",
+     "9.0GHz",
+     "17.0GHz",
+     "19.0GHz"
+    ],
+    "obs_type": "radio",
+    "raw": [
+     0.156,
+     0.057,
+     0.045,
+     0.087,
+     0.126
+    ],
+    "raw_err": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "raw_units": "mJy",
+    "reference": "2024ApJ...971..185C",
+    "telescope": "ATCA",
+    "upperlimit": [
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "val_av": false,
+    "val_host": false,
+    "val_hostav": false,
+    "val_k": false,
+    "val_s": false
+   },
+   {
+    "date": [
+     59335,
+     59685,
+     59685,
+     59907,
+     59916,
+     59949
+    ],
+    "date_format": [
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd"
+    ],
+    "filter_key": [
+     "1.36GHz",
+     "0.82GHz",
+     "1.36GHz",
+     "0.824GHz",
+     "1.36GHz",
+     "0.82GHz"
+    ],
+    "obs_type": "radio",
+    "raw": [
+     0.193,
+     0.29,
+     0.215,
+     0.252,
+     0.249,
+     0.231
+    ],
+    "raw_err": [
+     0.02,
+     0.03,
+     0.023,
+     0.05,
+     0.023,
+     0.025
+    ],
+    "raw_units": "mJy",
+    "reference": "2024ApJ...971..185C",
+    "telescope": "MeerKAT",
+    "upperlimit": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "val_av": false,
+    "val_host": false,
+    "val_hostav": false,
+    "val_k": false,
+    "val_s": false
+   }
+  ],
+  "reference_alias": [
+   {
+    "human_readable_name": "Cendes, Y. et al. (2024)",
+    "name": "2024ApJ...971..185C"
+   }
+  ]
+ }
+}

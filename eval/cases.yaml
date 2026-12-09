@@ -1,0 +1,318 @@
+# otterbot evaluation cases
+#
+# positives: refereed papers whose data were curated into OTTER by hand. The gold
+#   standard is the OTTER content referencing the bibcode, frozen under eval/gold/
+#   by `python -m otterbot.evaluation.gold`. OTTER may hold only part of a paper's
+#   data (e.g. only the radio), so scoring treats gold recall as primary and
+#   reports predictions with no gold counterpart separately as "extra".
+# negatives: papers the triage step must reject. Labels were assigned from the
+#   abstract and are marked reviewed: false until a human confirms them.
+#
+# triage labels: transient = about astronomical transient(s); observational =
+#   an observational study; new_data = presents new data; photometry = that new
+#   data includes photometry OTTER can store. A paper is in scope for ingestion
+#   only if all four are true.
+
+positives:
+  - id: 2019MNRAS_488_4816W
+    bibcode: "2019MNRAS.488.4816W"
+    arxiv: "1903.12203"
+    title: "Evidence for rapid disc formation and reprocessing in the X-ray bright tidal disruption event candidate AT 2018fyk"
+    obs_types: [uvoir]
+    n_objects_in_otter: 1
+    n_rows_in_otter: 678
+    archive_links: [ESO, HEASARC]
+    triage: {transient: true, observational: true, new_data: true, photometry: true}
+  - id: 2019MNRAS_490_2799D
+    bibcode: "2019MNRAS.490.2799D"
+    arxiv: "1909.13813"
+    title: "The Berkeley sample of Type II supernovae: BVRI light curves and spectroscopy of 55 SNe II"
+    obs_types: [uvoir]
+    n_objects_in_otter: 26
+    n_rows_in_otter: 2726
+    archive_links: []
+    triage: {transient: true, observational: true, new_data: true, photometry: true}
+  - id: 2020ApJ___903__116A
+    bibcode: "2020ApJ...903..116A"
+    arxiv: "1910.11912"
+    title: "Caltech-NRAO Stripe 82 Survey (CNSS). III. The First Radio-discovered Tidal Disruption Event, CNSS J0019+00"
+    obs_types: [radio]
+    n_objects_in_otter: 1
+    n_rows_in_otter: 73
+    archive_links: [IRSA]
+    triage: {transient: true, observational: true, new_data: true, photometry: true}
+  - id: 2020MNRAS_494_2538N
+    bibcode: "2020MNRAS.494.2538N"
+    arxiv: "1910.01142"
+    title: "To TDE or not to TDE: the luminous transient ASASSN-18jd with TDE-like and AGN-like qualities"
+    obs_types: [xray]
+    n_objects_in_otter: 1
+    n_rows_in_otter: 51
+    archive_links: [ESA, HEASARC, IRSA, MAST]
+    triage: {transient: true, observational: true, new_data: true, photometry: true}
+  - id: 2020MNRAS_497__318L
+    bibcode: "2020MNRAS.497..318L"
+    arxiv: "2006.16443"
+    title: "SN 2018hti: a nearby superluminous supernova discovered in a metal-poor galaxy"
+    obs_types: [uvoir]
+    n_objects_in_otter: 1
+    n_rows_in_otter: 511
+    archive_links: [HEASARC]
+    triage: {transient: true, observational: true, new_data: true, photometry: true}
+  - id: 2020MNRAS_497_1925G
+    bibcode: "2020MNRAS.497.1925G"
+    arxiv: "2003.05469"
+    title: "The Tidal Disruption Event AT 2018hyz II: Light-curve modelling of a partially disrupted star"
+    obs_types: [radio, uvoir]
+    n_objects_in_otter: 1
+    n_rows_in_otter: 441
+    archive_links: []
+    triage: {transient: true, observational: true, new_data: true, photometry: true}
+  - id: 2021ApJ___908____4V
+    bibcode: "2021ApJ...908....4V"
+    arxiv: "2001.01409"
+    title: "Seventeen Tidal Disruption Events from the First Half of ZTF Survey Observations: Entering a New Era of Population Studies"
+    obs_types: [uvoir]
+    n_objects_in_otter: 16
+    n_rows_in_otter: 24413
+    archive_links: [HEASARC, IRSA]
+    triage: {transient: true, observational: true, new_data: true, photometry: true}
+  - id: 2021ApJ___919__127C
+    bibcode: "2021ApJ...919..127C"
+    arxiv: "2103.06299"
+    title: "Radio Observations of an Ordinary Outflow from the Tidal Disruption Event AT2019dsg"
+    obs_types: [radio]
+    n_objects_in_otter: 1
+    n_rows_in_otter: 67
+    archive_links: [ALMA]
+    triage: {transient: true, observational: true, new_data: true, photometry: true}
+  - id: 2021MNRAS_500_1673H
+    bibcode: "2021MNRAS.500.1673H"
+    arxiv: "2006.06690"
+    title: "Discovery and follow-up of ASASSN-19dj: an X-ray and UV luminous TDE in an extreme post-starburst galaxy"
+    obs_types: [uvoir]
+    n_objects_in_otter: 1
+    n_rows_in_otter: 2490
+    archive_links: [HEASARC, IRSA]
+    triage: {transient: true, observational: true, new_data: true, photometry: true}
+  - id: 2022AandA___666A___6W
+    bibcode: "2022A&A...666A...6W"
+    arxiv: "2202.08268"
+    title: "An elliptical accretion disk following the tidal disruption event AT 2020zso"
+    obs_types: [uvoir]
+    n_objects_in_otter: 1
+    n_rows_in_otter: 764
+    archive_links: [ESO, IRSA]
+    triage: {transient: true, observational: true, new_data: true, photometry: true}
+  - id: 2022ApJ___930L___4W
+    bibcode: "2022ApJ...930L...4W"
+    arxiv: "2204.05461"
+    title: "Discovery of ATLAS17jrp as an Optical-, X-Ray-, and Infrared-bright Tidal Disruption Event in a Star-forming Galaxy"
+    obs_types: [xray]
+    n_objects_in_otter: 1
+    n_rows_in_otter: 6
+    archive_links: [ESO, IRSA]
+    triage: {transient: true, observational: true, new_data: true, photometry: true}
+  - id: 2022ApJ___933__176S
+    bibcode: "2022ApJ...933..176S"
+    arxiv: "2202.00026"
+    title: "A Late-time Radio Flare Following a Possible Transition in Accretion State in the Tidal Disruption Event AT 2019azh"
+    obs_types: [radio]
+    n_objects_in_otter: 1
+    n_rows_in_otter: 36
+    archive_links: []
+    triage: {transient: true, observational: true, new_data: true, photometry: true}
+  - id: 2022ApJ___938___28C
+    bibcode: "2022ApJ...938...28C"
+    arxiv: "2206.14297"
+    title: "A Mildly Relativistic Outflow Launched Two Years after Disruption in Tidal Disruption Event AT2018hyz"
+    obs_types: [radio]
+    n_objects_in_otter: 1
+    n_rows_in_otter: 68
+    archive_links: [ALMA, Chandra]
+    triage: {transient: true, observational: true, new_data: true, photometry: true}
+  - id: 2022Natur_612__430A
+    bibcode: "2022Natur.612..430A"
+    arxiv: "2211.16530"
+    title: "A very luminous jet from the disruption of a star by a massive black hole"
+    obs_types: [radio, uvoir]
+    n_objects_in_otter: 1
+    n_rows_in_otter: 352
+    archive_links: [ESA, ESO, Gemini, HEASARC, IRSA, MAST]
+    triage: {transient: true, observational: true, new_data: true, photometry: true}
+  - id: 2023MNRAS_522_5084G
+    bibcode: "2023MNRAS.522.5084G"
+    arxiv: "2304.12661"
+    title: "A radio-emitting outflow produced by the tidal disruption event AT2020vwl"
+    obs_types: [radio]
+    n_objects_in_otter: 1
+    n_rows_in_otter: 68
+    archive_links: [IRSA]
+    triage: {transient: true, observational: true, new_data: true, photometry: true}
+  - id: 2024AandA___689A_350C
+    bibcode: "2024A&A...689A.350C"
+    arxiv: "2401.11773"
+    title: "The fast transient AT 2023clx in the nearby LINER galaxy NGC 3799 as a tidal disruption of a very low-mass star"
+    obs_types: [uvoir]
+    n_objects_in_otter: 1
+    n_rows_in_otter: 161
+    archive_links: [ESO, IRSA]
+    triage: {transient: true, observational: true, new_data: true, photometry: true}
+  - id: 2024ApJ___964L__22H
+    bibcode: "2024ApJ...964L..22H"
+    arxiv: "2403.01686"
+    title: "AT 2023lli: A Tidal Disruption Event with Prominent Optical Early Bump and Delayed Episodic X-Ray Emission"
+    obs_types: [uvoir, xray]
+    n_objects_in_otter: 1
+    n_rows_in_otter: 431
+    archive_links: [HEASARC, IRSA]
+    triage: {transient: true, observational: true, new_data: true, photometry: true}
+  - id: 2024ApJ___966__160G
+    bibcode: "2024ApJ...966..160G"
+    arxiv: "2308.13019"
+    title: "A Systematic Analysis of the X-Ray Emission in Optically Selected Tidal Disruption Events: Observational Evidence for the Unification of the Optically and X-Ray-selected Populations"
+    obs_types: [xray]
+    n_objects_in_otter: 15
+    n_rows_in_otter: 647
+    archive_links: [HEASARC]
+    triage: {transient: true, observational: true, new_data: true, photometry: true}
+  - id: 2024ApJ___971__185C
+    bibcode: "2024ApJ...971..185C"
+    arxiv: "2308.13595"
+    title: "Ubiquitous Late Radio Emission from Tidal Disruption Events"
+    obs_types: [radio]
+    n_objects_in_otter: 6
+    n_rows_in_otter: 31
+    archive_links: []
+    triage: {transient: true, observational: true, new_data: true, photometry: true}
+  - id: 2024ApJ___973__104D
+    bibcode: "2024ApJ...973..104D"
+    arxiv: "2406.08371"
+    title: "An Untargeted Search for Radio-emitting Tidal Disruption Events in the VAST Pilot Survey"
+    obs_types: [radio]
+    n_objects_in_otter: 10
+    n_rows_in_otter: 22
+    archive_links: [IRSA, Zenodo]
+    triage: {transient: true, observational: true, new_data: true, photometry: true}
+  - id: 2024ApJ___974__241A
+    bibcode: "2024ApJ...974..241A"
+    arxiv: "2407.12097"
+    title: "Radio Afterglows from Tidal Disruption Events: An Unbiased Sample from ASKAP RACS"
+    obs_types: [radio]
+    n_objects_in_otter: 44
+    n_rows_in_otter: 224
+    archive_links: [IRSA]
+    triage: {transient: true, observational: true, new_data: true, photometry: true}
+  - id: 2024ApJ___977__258N
+    bibcode: "2024ApJ...977..258N"
+    arxiv: "2406.11972"
+    title: "Mapping the Inner 0.1 pc of a Supermassive Black Hole Environment with the Tidal Disruption Event and Extreme Coronal-line Emitter AT 2022upj"
+    obs_types: [uvoir, xray]
+    n_objects_in_otter: 1
+    n_rows_in_otter: 253
+    archive_links: [IRSA, Zenodo]
+    triage: {transient: true, observational: true, new_data: true, photometry: true}
+  - id: 2024MNRAS_528_7123G
+    bibcode: "2024MNRAS.528.7123G"
+    arxiv: "2401.17286"
+    title: "A radio flare associated with the nuclear transient eRASSt J234403-352640: an outflow launched by a potential tidal disruption event"
+    obs_types: [radio]
+    n_objects_in_otter: 1
+    n_rows_in_otter: 70
+    archive_links: [IRSA]
+    triage: {transient: true, observational: true, new_data: true, photometry: true}
+  - id: 2025ApJ___985__175S
+    bibcode: "2025ApJ...985..175S"
+    arxiv: "2310.03782"
+    title: "The First Systematically Identified Repeating Partial Tidal Disruption Event"
+    obs_types: [radio, xray]
+    n_objects_in_otter: 1
+    n_rows_in_otter: 138
+    archive_links: [HEASARC, IRSA, MAST]
+    triage: {transient: true, observational: true, new_data: true, photometry: true}
+  - id: 2025ApJ___985L__48Y
+    bibcode: "2025ApJ...985L..48Y"
+    arxiv: "2502.17661"
+    title: "A Massive Black Hole 0.8 kpc from the Host Nucleus Revealed by the Offset Tidal Disruption Event AT2024tvd"
+    obs_types: [uvoir]
+    n_objects_in_otter: 1
+    n_rows_in_otter: 228
+    archive_links: [Chandra, DATASOURCE, HEASARC, IRSA, MAST, Zenodo]
+    triage: {transient: true, observational: true, new_data: true, photometry: true}
+  - id: 2025ApJ___992L__18S
+    bibcode: "2025ApJ...992L..18S"
+    arxiv: "2508.03807"
+    title: "The First Radio-bright Off-nuclear Tidal Disruption Event AT 2024tvd Reveals the Fastest-evolving Double-peaked Radio Emission"
+    obs_types: [radio]
+    n_objects_in_otter: 1
+    n_rows_in_otter: 84
+    archive_links: [ALMA]
+    triage: {transient: true, observational: true, new_data: true, photometry: true}
+  - id: 2025ApJ___994L__45F
+    bibcode: "2025ApJ...994L..45F"
+    arxiv: "2510.17104"
+    title: "Optimizing Kilonova Searches: A Case Study of the Type IIb SN 2025ulz in the Localization Volume of the Low-significance Gravitational Wave Event S250818k"
+    obs_types: [radio, uvoir]
+    n_objects_in_otter: 1
+    n_rows_in_otter: 67
+    archive_links: [MAST]
+    triage: {transient: true, observational: true, new_data: true, photometry: true}
+  - id: 2025MNRAS_540__871C
+    bibcode: "2025MNRAS.540..871C"
+    arxiv: "2502.04080"
+    title: "AT 2018dyk: tidal disruption event or active galactic nucleus? Follow-up observations of an extreme coronal line emitter with the Dark Energy Spectroscopic Instrument"
+    obs_types: [uvoir]
+    n_objects_in_otter: 1
+    n_rows_in_otter: 261
+    archive_links: [IRSA]
+    triage: {transient: true, observational: true, new_data: true, photometry: true}
+
+negatives:
+  - id: arxiv_2510_26663
+    arxiv: "2510.26663"
+    title: "Tidal disruption events with SPH-EXA: resolving the return of the stream"
+    triage: {transient: true, observational: false, new_data: false, photometry: false}
+    reason: "simulation / theory"
+    reviewed: false
+  - id: arxiv_2104_14580
+    arxiv: "2104.14580"
+    title: "Tidal Disruption Events"
+    triage: {transient: true, observational: false, new_data: false, photometry: false}
+    reason: "review article"
+    reviewed: false
+  - id: arxiv_2607_00075
+    arxiv: "2607.00075"
+    title: "Decoding the Early-Time Light Curves of Type Ia Supernovae. I. A Hierarchical Bayesian Framework for Demographic Inference"
+    triage: {transient: true, observational: false, new_data: false, photometry: false}
+    reason: "statistical methods paper, validated on simulations"
+    reviewed: false
+  - id: arxiv_2204_06423
+    arxiv: "2204.06423"
+    title: "Comparisons of Type Ia Supernova Light Curves in the UV and Optical with the Swift Ultra-Violet/Optical Telescope"
+    triage: {transient: true, observational: true, new_data: false, photometry: false}
+    reason: "hard negative: analysis of existing Swift/UVOT light curves, no new data"
+    reviewed: false
+  - id: arxiv_2401_05889
+    arxiv: "2401.05889"
+    title: "A spectral data release for 104 Type II Supernovae from the Tsinghua Supernova Group"
+    triage: {transient: true, observational: true, new_data: true, photometry: false}
+    reason: "hard negative: new data but spectra only"
+    reviewed: false
+  - id: arxiv_2302_11303
+    arxiv: "2302.11303"
+    title: "The Carnegie Supernova Project-I. Optical spectroscopy of stripped-envelope supernovae"
+    triage: {transient: true, observational: true, new_data: true, photometry: false}
+    reason: "hard negative: new data but spectra only"
+    reviewed: false
+  - id: arxiv_2404_08798
+    arxiv: "2404.08798"
+    title: "Transient Classifiers for Fink: Benchmarks for LSST"
+    triage: {transient: true, observational: false, new_data: false, photometry: false}
+    reason: "software / classifier benchmarks"
+    reviewed: false
+  - id: arxiv_2309_02507
+    arxiv: "2309.02507"
+    title: "Chemical enrichment of ICM within the Centaurus cluster I: radial profiles"
+    triage: {transient: false, observational: true, new_data: true, photometry: false}
+    reason: "observational but not a transient"
+    reviewed: false

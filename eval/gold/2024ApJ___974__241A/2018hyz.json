@@ -1,0 +1,288 @@
+{
+ "identity": {
+  "aliases": [
+   "2018hyz",
+   "ASASSN-18zj",
+   "AT2018hyz",
+   "ATLAS18bafs",
+   "ZTF18acpdvos",
+   "at2018hyz"
+  ],
+  "dec_deg": 1.692754,
+  "default_name": "2018hyz",
+  "otter_key": "6576220",
+  "otter_rev": "_l7yYebK---",
+  "ra_deg": 151.71202,
+  "snapshot_date": "2026-12-09"
+ },
+ "otter": {
+  "filter_alias": [
+   {
+    "filter_key": "3000.0MHz",
+    "filter_name": "S",
+    "freq_eff": 3000,
+    "freq_units": "MHz"
+   },
+   {
+    "filter_key": "887.5MHz",
+    "filter_name": "UHF",
+    "freq_eff": 887.5,
+    "freq_units": "MHz"
+   },
+   {
+    "filter_key": "1367.5MHz",
+    "filter_name": "L",
+    "freq_eff": 1367.5,
+    "freq_units": "MHz"
+   },
+   {
+    "filter_key": "1655.5MHz",
+    "filter_name": "L",
+    "freq_eff": 1655.5,
+    "freq_units": "MHz"
+   }
+  ],
+  "name": {
+   "alias": [],
+   "default_name": "2018hyz"
+  },
+  "photometry": [
+   {
+    "corr_av": false,
+    "corr_host": false,
+    "corr_hostav": false,
+    "corr_k": false,
+    "corr_s": false,
+    "date": [
+     "59586.84"
+    ],
+    "date_format": [
+     "mjd"
+    ],
+    "filter_key": [
+     "1655.5MHz"
+    ],
+    "obs_type": "radio",
+    "raw": [
+     4.85
+    ],
+    "raw_err": [
+     0.22
+    ],
+    "raw_units": "mJy",
+    "reference": "2024ApJ...974..241A",
+    "telescope": "RACS.high",
+    "upperlimit": [
+     false
+    ]
+   },
+   {
+    "corr_av": false,
+    "corr_host": false,
+    "corr_hostav": false,
+    "corr_k": false,
+    "corr_s": false,
+    "date": [
+     "58601.54",
+     "58723.04",
+     "58785.84",
+     "58786.84",
+     "58836.84",
+     "58858.74",
+     "58859.74",
+     "58864.74",
+     "58865.74",
+     "58866.74",
+     "59020.34",
+     "59090.14",
+     "59417.24",
+     "59447.14",
+     "59668.64",
+     "60108.44",
+     "60130.34",
+     "60186.14"
+    ],
+    "date_format": [
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd"
+    ],
+    "filter_key": [
+     "887.5MHz",
+     "887.5MHz",
+     "887.5MHz",
+     "887.5MHz",
+     "887.5MHz",
+     "887.5MHz",
+     "887.5MHz",
+     "887.5MHz",
+     "887.5MHz",
+     "887.5MHz",
+     "887.5MHz",
+     "887.5MHz",
+     "887.5MHz",
+     "887.5MHz",
+     "887.5MHz",
+     "887.5MHz",
+     "887.5MHz",
+     "887.5MHz"
+    ],
+    "obs_type": "radio",
+    "raw": [
+     0.69,
+     0.78,
+     0.81,
+     0.75,
+     0.73,
+     0.75,
+     0.85,
+     0.82,
+     0.68,
+     0.61,
+     0.67,
+     0.94,
+     1.23,
+     1.07,
+     3.58,
+     8.12,
+     8.43,
+     7.27
+    ],
+    "raw_err": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0.2,
+     0.21,
+     0.16,
+     0.18,
+     0.19,
+     0.53
+    ],
+    "raw_units": "mJy",
+    "reference": "2024ApJ...974..241A",
+    "telescope": "RACS.low",
+    "upperlimit": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   {
+    "corr_av": false,
+    "corr_host": false,
+    "corr_hostav": false,
+    "corr_k": false,
+    "corr_s": false,
+    "date": [
+     "59223.84"
+    ],
+    "date_format": [
+     "mjd"
+    ],
+    "filter_key": [
+     "1367.5MHz"
+    ],
+    "obs_type": "radio",
+    "raw": [
+     0.96
+    ],
+    "raw_err": [
+     0.21
+    ],
+    "raw_units": "mJy",
+    "reference": "2024ApJ...974..241A",
+    "telescope": "RACS.mid",
+    "upperlimit": [
+     false
+    ]
+   },
+   {
+    "corr_av": false,
+    "corr_host": false,
+    "corr_hostav": false,
+    "corr_k": false,
+    "corr_s": false,
+    "date": [
+     "58124.44",
+     "59104.84",
+     "59982.44"
+    ],
+    "date_format": [
+     "mjd",
+     "mjd",
+     "mjd"
+    ],
+    "filter_key": [
+     "3000.0MHz",
+     "3000.0MHz",
+     "3000.0MHz"
+    ],
+    "obs_type": "radio",
+    "raw": [
+     0.39,
+     0.54,
+     16.67
+    ],
+    "raw_err": [
+     0,
+     0.17,
+     2.5
+    ],
+    "raw_units": "mJy",
+    "reference": "2024ApJ...974..241A",
+    "telescope": "VLASS",
+    "upperlimit": [
+     true,
+     false,
+     false
+    ]
+   }
+  ],
+  "reference_alias": [
+   {
+    "human_readable_name": "Anumarlapudi, Akash et al. (2024)",
+    "name": "2024ApJ...974..241A"
+   }
+  ]
+ }
+}

@@ -1,0 +1,300 @@
+{
+ "identity": {
+  "aliases": [
+   "AT2017jbj",
+   "SN2017jbj"
+  ],
+  "dec_deg": -2.7895555555555553,
+  "default_name": "SN2017jbj",
+  "otter_key": "9545325",
+  "otter_rev": "_lbpJSn2--B",
+  "ra_deg": 12.022583333333332,
+  "snapshot_date": "2026-12-09"
+ },
+ "otter": {
+  "classification": {
+   "value": [
+    {
+     "confidence": 2,
+     "object_class": "SN ~",
+     "reference": [
+      "2019MNRAS.490.2799D",
+      "2012MNRAS.425.1789S"
+     ]
+    }
+   ]
+  },
+  "date_reference": [
+   {
+    "computed": false,
+    "date_format": "iso",
+    "date_type": "discovery",
+    "default": true,
+    "reference": [
+     "2019MNRAS.490.2799D",
+     "2013PASP..125..749G",
+     "2012MNRAS.425.1789S"
+    ],
+    "value": "2017-12-20"
+   }
+  ],
+  "filter_alias": [
+   {
+    "filter_key": "B",
+    "filter_name": "B",
+    "wave_eff": 445,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "I",
+    "filter_name": "I",
+    "wave_eff": 806,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "R",
+    "filter_name": "R",
+    "wave_eff": 658,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "V",
+    "filter_name": "V",
+    "wave_eff": 551,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "clear",
+    "filter_name": "clear",
+    "wave_eff": 616.690135,
+    "wave_units": "nm"
+   }
+  ],
+  "name": {
+   "alias": [],
+   "default_name": "SN2017jbj"
+  },
+  "photometry": [
+   {
+    "corr_av": null,
+    "corr_host": null,
+    "corr_hostav": null,
+    "corr_k": null,
+    "corr_s": null,
+    "date": [
+     "58100.15",
+     "58102.13",
+     "58109.22",
+     "58109.22",
+     "58109.22",
+     "58109.22",
+     "58109.22",
+     "58116.22",
+     "58118.13",
+     "58120.14",
+     "58125.11",
+     "58125.11",
+     "58125.11",
+     "58125.11",
+     "58125.11",
+     "58129.18",
+     "58129.18",
+     "58129.18",
+     "58129.18",
+     "58129.18"
+    ],
+    "date_format": "MJD",
+    "filter_key": [
+     "clear",
+     "clear",
+     "B",
+     "I",
+     "R",
+     "V",
+     "clear",
+     "I",
+     "clear",
+     "clear",
+     "B",
+     "I",
+     "R",
+     "V",
+     "clear",
+     "B",
+     "I",
+     "R",
+     "V",
+     "clear"
+    ],
+    "obs_type": [
+     "uvoir",
+     "uvoir",
+     "uvoir",
+     "uvoir",
+     "uvoir",
+     "uvoir",
+     "uvoir",
+     "uvoir",
+     "uvoir",
+     "uvoir",
+     "uvoir",
+     "uvoir",
+     "uvoir",
+     "uvoir",
+     "uvoir",
+     "uvoir",
+     "uvoir",
+     "uvoir",
+     "uvoir",
+     "uvoir"
+    ],
+    "raw": [
+     20,
+     20.09,
+     16.65,
+     16.59,
+     16.61,
+     16.75,
+     16.48,
+     16.5,
+     16.54,
+     16.44,
+     17.45,
+     16.6,
+     16.73,
+     17.03,
+     16.67,
+     17.75,
+     16.69,
+     16.82,
+     17.17,
+     16.76
+    ],
+    "raw_err": [
+     0.49,
+     0.37,
+     0.03,
+     0.13,
+     0.06,
+     0.06,
+     0.04,
+     0.17,
+     0.05,
+     0.06,
+     0.05,
+     0.05,
+     0.02,
+     0.03,
+     0.01,
+     0.11,
+     0.05,
+     0.03,
+     0.04,
+     0.01
+    ],
+    "raw_units": "vega",
+    "reference": [
+     "2019MNRAS.490.2799D",
+     "2012MNRAS.425.1789S"
+    ],
+    "telescope": "kait4",
+    "upperlimit": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   {
+    "corr_av": null,
+    "corr_host": null,
+    "corr_hostav": null,
+    "corr_k": null,
+    "corr_s": null,
+    "date": [
+     "58142.18",
+     "58142.18",
+     "58142.18",
+     "58142.18",
+     "58154.12",
+     "58154.12",
+     "58154.12"
+    ],
+    "date_format": "MJD",
+    "filter_key": [
+     "B",
+     "I",
+     "R",
+     "V",
+     "I",
+     "R",
+     "V"
+    ],
+    "obs_type": [
+     "uvoir",
+     "uvoir",
+     "uvoir",
+     "uvoir",
+     "uvoir",
+     "uvoir",
+     "uvoir"
+    ],
+    "raw": [
+     18.12,
+     16.73,
+     16.93,
+     17.24,
+     16.57,
+     16.79,
+     17.14
+    ],
+    "raw_err": [
+     0.03,
+     0.03,
+     0.02,
+     0.02,
+     0.01,
+     0.01,
+     0.01
+    ],
+    "raw_units": "vega",
+    "reference": [
+     "2019MNRAS.490.2799D",
+     "2012MNRAS.425.1789S"
+    ],
+    "telescope": "nickel2",
+    "upperlimit": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   }
+  ],
+  "reference_alias": [
+   {
+    "human_readable_name": "de Jaeger et al. (2019)",
+    "name": "2019MNRAS.490.2799D"
+   }
+  ]
+ }
+}

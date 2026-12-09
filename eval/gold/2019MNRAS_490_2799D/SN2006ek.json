@@ -1,0 +1,186 @@
+{
+ "identity": {
+  "aliases": [
+   "SN2006ek"
+  ],
+  "dec_deg": 26.608719444444446,
+  "default_name": "SN2006ek",
+  "otter_key": "13874436",
+  "otter_rev": "_lbpJS1i--O",
+  "ra_deg": 331.28845833333327,
+  "snapshot_date": "2026-12-09"
+ },
+ "otter": {
+  "classification": {
+   "value": [
+    {
+     "confidence": 2,
+     "object_class": "SN II",
+     "reference": [
+      "2019MNRAS.490.2799D",
+      "2012A&A...538A.120L",
+      "2008yCat....1.2024B",
+      "2006IAUC.8741....1P",
+      "2013PASP..125..749G",
+      "2012MNRAS.425.1789S",
+      "2000A&AS..143....9W",
+      "1989A&AS...81..421B"
+     ]
+    }
+   ]
+  },
+  "date_reference": [
+   {
+    "computed": false,
+    "date_format": "iso",
+    "date_type": "discovery",
+    "default": true,
+    "reference": [
+     "2019MNRAS.490.2799D",
+     "2012A&A...538A.120L",
+     "2006IAUC.8741....1P",
+     "2013PASP..125..749G",
+     "2012MNRAS.425.1789S",
+     "1989A&AS...81..421B"
+    ],
+    "value": "2006-08-25"
+   }
+  ],
+  "filter_alias": [
+   {
+    "filter_key": "B",
+    "filter_name": "B",
+    "wave_eff": 445,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "I",
+    "filter_name": "I",
+    "wave_eff": 806,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "R",
+    "filter_name": "R",
+    "wave_eff": 658,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "V",
+    "filter_name": "V",
+    "wave_eff": 551,
+    "wave_units": "nm"
+   }
+  ],
+  "name": {
+   "alias": [],
+   "default_name": "SN2006ek"
+  },
+  "photometry": [
+   {
+    "corr_av": null,
+    "corr_host": null,
+    "corr_hostav": null,
+    "corr_k": null,
+    "corr_s": null,
+    "date": [
+     "53972.99",
+     "53972.99",
+     "53972.99",
+     "53972.99",
+     "53973.96",
+     "53973.96",
+     "53973.96",
+     "53973.96",
+     "54028.85",
+     "54028.85",
+     "54028.85",
+     "54028.85"
+    ],
+    "date_format": "MJD",
+    "filter_key": [
+     "B",
+     "I",
+     "R",
+     "V",
+     "B",
+     "I",
+     "R",
+     "V",
+     "B",
+     "I",
+     "R",
+     "V"
+    ],
+    "obs_type": [
+     "uvoir",
+     "uvoir",
+     "uvoir",
+     "uvoir",
+     "uvoir",
+     "uvoir",
+     "uvoir",
+     "uvoir",
+     "uvoir",
+     "uvoir",
+     "uvoir",
+     "uvoir"
+    ],
+    "raw": [
+     19.79,
+     18.64,
+     19.09,
+     19.61,
+     19.78,
+     18.46,
+     18.97,
+     19.41,
+     21.56,
+     18.32,
+     19.19,
+     20.02
+    ],
+    "raw_err": [
+     0.05,
+     0.06,
+     0.05,
+     0.06,
+     0.06,
+     0.04,
+     0.05,
+     0.05,
+     0.28,
+     0.04,
+     0.05,
+     0.1
+    ],
+    "raw_units": "vega",
+    "reference": [
+     "2019MNRAS.490.2799D",
+     "2012MNRAS.425.1789S"
+    ],
+    "telescope": "nickel1",
+    "upperlimit": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   }
+  ],
+  "reference_alias": [
+   {
+    "human_readable_name": "de Jaeger et al. (2019)",
+    "name": "2019MNRAS.490.2799D"
+   }
+  ]
+ }
+}

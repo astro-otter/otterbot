@@ -1,0 +1,313 @@
+{
+ "identity": {
+  "aliases": [
+   "2017gge"
+  ],
+  "dec_deg": 24.124047222222224,
+  "default_name": "2017gge",
+  "otter_key": "32371120",
+  "otter_rev": "_lwUL6wK---",
+  "ra_deg": 245.14584999999997,
+  "snapshot_date": "2026-12-09"
+ },
+ "otter": {
+  "classification": {
+   "value": [
+    {
+     "confidence": 3,
+     "object_class": "TDE",
+     "reference": [
+      "2022ApJ...930L...4W"
+     ]
+    }
+   ]
+  },
+  "distance": [
+   {
+    "computed": false,
+    "distance_type": "redshift",
+    "reference": [
+     "2022ApJ...930L...4W"
+    ],
+    "value": 0.06551
+   }
+  ],
+  "filter_alias": [
+   {
+    "filter_key": "0.3-2",
+    "filter_name": "0.3-2",
+    "wave_eff": 1.078123464636524,
+    "wave_max": 4.132806614440009,
+    "wave_min": 0.6199209921660013,
+    "wave_units": "nm"
+   }
+  ],
+  "name": {
+   "alias": [],
+   "default_name": "2017gge"
+  },
+  "photometry": [
+   {
+    "date": [
+     58087.481,
+     58159.96,
+     58168.659,
+     58184.036,
+     58208.375,
+     59651.98
+    ],
+    "date_err": [
+     56.25,
+     3,
+     0,
+     9.72,
+     7.58,
+     0
+    ],
+    "date_format": [
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd"
+    ],
+    "filter_key": [
+     "0.3-2",
+     "0.3-2",
+     "0.3-2",
+     "0.3-2",
+     "0.3-2",
+     "0.3-2"
+    ],
+    "obs_type": "xray",
+    "raw": [
+     5.904278029141558e-15,
+     1.9921304495271522e-13,
+     1.144798946108363e-12,
+     6.42709959508081e-13,
+     5.597796421521995e-13,
+     4.7053940934532726e-14
+    ],
+    "raw_err": [
+     0,
+     7e-14,
+     7e-14,
+     7e-14,
+     7e-14,
+     0
+    ],
+    "raw_units": "erg/s/cm^2",
+    "reference": "2022ApJ...930L...4W",
+    "telescope": "Swift",
+    "upperlimit": [
+     true,
+     false,
+     false,
+     false,
+     false,
+     true
+    ],
+    "val_av": false,
+    "val_host": false,
+    "val_hostav": false,
+    "val_k": false,
+    "val_s": false,
+    "xray_model": [
+     {
+      "energy_units": "keV",
+      "max_energy": 2,
+      "min_energy": 0.29999999999999993,
+      "model_name": "Absorbed Powerlaw",
+      "model_reference": "2022ApJ...930L...4W",
+      "param_names": [
+       "N_H",
+       "Gamma"
+      ],
+      "param_units": [
+       "cm^-2",
+       "null"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       0,
+       0.7
+      ],
+      "param_value_upper_err": [
+       0,
+       0.7
+      ],
+      "param_values": [
+       4.9e+20,
+       5.5
+      ]
+     },
+     {
+      "energy_units": "keV",
+      "max_energy": 2,
+      "min_energy": 0.29999999999999993,
+      "model_name": "Absorbed Powerlaw",
+      "model_reference": "2022ApJ...930L...4W",
+      "param_names": [
+       "N_H",
+       "Gamma"
+      ],
+      "param_units": [
+       "cm^-2",
+       "null"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       0,
+       0.7
+      ],
+      "param_value_upper_err": [
+       0,
+       0.7
+      ],
+      "param_values": [
+       4.9e+20,
+       5.5
+      ]
+     },
+     {
+      "energy_units": "keV",
+      "max_energy": 2,
+      "min_energy": 0.29999999999999993,
+      "model_name": "Absorbed Powerlaw",
+      "model_reference": "2022ApJ...930L...4W",
+      "param_names": [
+       "N_H",
+       "Gamma"
+      ],
+      "param_units": [
+       "cm^-2",
+       "null"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       0,
+       0.7
+      ],
+      "param_value_upper_err": [
+       0,
+       0.7
+      ],
+      "param_values": [
+       4.9e+20,
+       5.5
+      ]
+     },
+     {
+      "energy_units": "keV",
+      "max_energy": 2,
+      "min_energy": 0.29999999999999993,
+      "model_name": "Absorbed Powerlaw",
+      "model_reference": "2022ApJ...930L...4W",
+      "param_names": [
+       "N_H",
+       "Gamma"
+      ],
+      "param_units": [
+       "cm^-2",
+       "null"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       0,
+       0.7
+      ],
+      "param_value_upper_err": [
+       0,
+       0.7
+      ],
+      "param_values": [
+       4.9e+20,
+       5.5
+      ]
+     },
+     {
+      "energy_units": "keV",
+      "max_energy": 2,
+      "min_energy": 0.29999999999999993,
+      "model_name": "Absorbed Powerlaw",
+      "model_reference": "2022ApJ...930L...4W",
+      "param_names": [
+       "N_H",
+       "Gamma"
+      ],
+      "param_units": [
+       "cm^-2",
+       "null"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       0,
+       0.7
+      ],
+      "param_value_upper_err": [
+       0,
+       0.7
+      ],
+      "param_values": [
+       4.9e+20,
+       5.5
+      ]
+     },
+     {
+      "energy_units": "keV",
+      "max_energy": 2,
+      "min_energy": 0.29999999999999993,
+      "model_name": "Absorbed Powerlaw",
+      "model_reference": "2022ApJ...930L...4W",
+      "param_names": [
+       "N_H",
+       "Gamma"
+      ],
+      "param_units": [
+       "cm^-2",
+       "null"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       0,
+       0.7
+      ],
+      "param_value_upper_err": [
+       0,
+       0.7
+      ],
+      "param_values": [
+       4.9e+20,
+       5.5
+      ]
+     }
+    ]
+   }
+  ],
+  "reference_alias": [
+   {
+    "human_readable_name": "Wang, Yibo et al. (2022)",
+    "name": "2022ApJ...930L...4W"
+   }
+  ]
+ }
+}

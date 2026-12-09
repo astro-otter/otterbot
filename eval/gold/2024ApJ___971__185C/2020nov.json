@@ -1,0 +1,93 @@
+{
+ "identity": {
+  "aliases": [
+   "2020nov",
+   "AT2020nov",
+   "ATLAS20vfv",
+   "Gaia20duz",
+   "PS20ggg",
+   "ZTF20abisysx"
+  ],
+  "dec_deg": 2.1175111111111113,
+  "default_name": "2020nov",
+  "otter_key": "6576386",
+  "otter_rev": "_lbpJR8e--H",
+  "ra_deg": 254.55404166666662,
+  "snapshot_date": "2026-12-09"
+ },
+ "otter": {
+  "filter_alias": [
+   {
+    "filter_key": "15.0GHz",
+    "filter_name": "Ku",
+    "wave_eff": 19986163.866666663,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "6.0GHz",
+    "filter_name": "C",
+    "wave_eff": 49965409.666666664,
+    "wave_units": "nm"
+   }
+  ],
+  "name": {
+   "alias": [],
+   "default_name": "2020nov"
+  },
+  "photometry": [
+   {
+    "date": [
+     59138,
+     59255,
+     59273,
+     59896
+    ],
+    "date_format": [
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd"
+    ],
+    "filter_key": [
+     "15.0GHz",
+     "6.0GHz",
+     "6.0GHz",
+     "6.0GHz"
+    ],
+    "obs_type": "radio",
+    "raw": [
+     0.224,
+     0.376,
+     0.37,
+     0.366
+    ],
+    "raw_err": [
+     0.009,
+     0.01,
+     0.01,
+     0.019
+    ],
+    "raw_units": "mJy",
+    "reference": "2024ApJ...971..185C",
+    "telescope": "VLA",
+    "upperlimit": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "val_av": false,
+    "val_host": false,
+    "val_hostav": false,
+    "val_k": false,
+    "val_s": false
+   }
+  ],
+  "reference_alias": [
+   {
+    "human_readable_name": "Cendes, Y. et al. (2024)",
+    "name": "2024ApJ...971..185C"
+   }
+  ]
+ }
+}

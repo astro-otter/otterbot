@@ -1,0 +1,67 @@
+{
+ "identity": {
+  "aliases": [
+   "2020mot",
+   "AT2020mot",
+   "Gaia20ead",
+   "ZTF20abfcszi"
+  ],
+  "dec_deg": 85.008879,
+  "default_name": "2020mot",
+  "otter_key": "6576392",
+  "otter_rev": "_lbpJR8e--J",
+  "ra_deg": 7.806617,
+  "snapshot_date": "2026-12-09"
+ },
+ "otter": {
+  "filter_alias": [
+   {
+    "filter_key": "6.0GHz",
+    "filter_name": "C",
+    "wave_eff": 49965409.666666664,
+    "wave_units": "nm"
+   }
+  ],
+  "name": {
+   "alias": [],
+   "default_name": "2020mot"
+  },
+  "photometry": [
+   {
+    "date": [
+     59901
+    ],
+    "date_format": [
+     "mjd"
+    ],
+    "filter_key": [
+     "6.0GHz"
+    ],
+    "obs_type": "radio",
+    "raw": [
+     0.086
+    ],
+    "raw_err": [
+     0.008
+    ],
+    "raw_units": "mJy",
+    "reference": "2024ApJ...971..185C",
+    "telescope": "VLA",
+    "upperlimit": [
+     false
+    ],
+    "val_av": false,
+    "val_host": false,
+    "val_hostav": false,
+    "val_k": false,
+    "val_s": false
+   }
+  ],
+  "reference_alias": [
+   {
+    "human_readable_name": "Cendes, Y. et al. (2024)",
+    "name": "2024ApJ...971..185C"
+   }
+  ]
+ }
+}

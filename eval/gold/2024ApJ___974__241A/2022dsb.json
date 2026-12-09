@@ -1,0 +1,247 @@
+{
+ "identity": {
+  "aliases": [
+   "2022dsb",
+   "ASASSN-22cs",
+   "AT2022dsb",
+   "ATLAS22iav",
+   "ZTF22aadghqe"
+  ],
+  "dec_deg": -22.6705799,
+  "default_name": "2022dsb",
+  "otter_key": "6576304",
+  "otter_rev": "_lbpJR8a--C",
+  "ra_deg": 235.5906326,
+  "snapshot_date": "2026-12-09"
+ },
+ "otter": {
+  "classification": {
+   "value": [
+    {
+     "confidence": 3.3,
+     "default": true,
+     "object_class": "TDE",
+     "reference": [
+      "2022TNSCR.584....1F",
+      "2024ApJ...974..241A",
+      "2024MNRAS.527.2452M"
+     ]
+    }
+   ]
+  },
+  "coordinate": [
+   {
+    "coordinate_type": "equatorial",
+    "dec": "-22d40m14s",
+    "dec_units": "degree",
+    "default": false,
+    "ra": "15h42m21.7s",
+    "ra_units": "hour",
+    "reference": [
+     "2024ApJ...974..241A"
+    ]
+   }
+  ],
+  "date_reference": [
+   {
+    "date_format": "isot",
+    "date_type": "discovery",
+    "default": true,
+    "reference": [
+     "2024ApJ...974..241A"
+    ],
+    "value": "2022-03-01T13:40:47"
+   }
+  ],
+  "distance": [
+   {
+    "default": true,
+    "distance_type": "redshift",
+    "reference": [
+     "2022TNSCR.584....1F",
+     "2024ApJ...974..241A"
+    ],
+    "value": "0.023"
+   }
+  ],
+  "filter_alias": [
+   {
+    "filter_key": "3000.0MHz",
+    "filter_name": "S",
+    "freq_eff": 3000,
+    "freq_units": "MHz"
+   },
+   {
+    "filter_key": "887.5MHz",
+    "filter_name": "UHF",
+    "freq_eff": 887.5,
+    "freq_units": "MHz"
+   },
+   {
+    "filter_key": "1367.5MHz",
+    "filter_name": "L",
+    "freq_eff": 1367.5,
+    "freq_units": "MHz"
+   },
+   {
+    "filter_key": "1655.5MHz",
+    "filter_name": "L",
+    "freq_eff": 1655.5,
+    "freq_units": "MHz"
+   }
+  ],
+  "name": {
+   "alias": [
+    {
+     "reference": [
+      "2022TNSCR.584....1F",
+      "2024MNRAS.527.2452M",
+      "2024ApJ...974..241A"
+     ],
+     "value": "AT2022dsb"
+    }
+   ],
+   "default_name": "2022dsb"
+  },
+  "photometry": [
+   {
+    "corr_av": false,
+    "corr_host": false,
+    "corr_hostav": false,
+    "corr_k": false,
+    "corr_s": false,
+    "date": [
+     "59592.06998842592"
+    ],
+    "date_format": [
+     "mjd"
+    ],
+    "filter_key": [
+     "1655.5MHz"
+    ],
+    "obs_type": "radio",
+    "raw": [
+     0.65
+    ],
+    "raw_err": [
+     0
+    ],
+    "raw_units": "mJy",
+    "reference": "2024ApJ...974..241A",
+    "telescope": "RACS.high",
+    "upperlimit": [
+     true
+    ]
+   },
+   {
+    "corr_av": false,
+    "corr_host": false,
+    "corr_hostav": false,
+    "corr_k": false,
+    "corr_s": false,
+    "date": [
+     "58598.56998842592",
+     "59680.76998842592"
+    ],
+    "date_format": [
+     "mjd",
+     "mjd"
+    ],
+    "filter_key": [
+     "887.5MHz",
+     "887.5MHz"
+    ],
+    "obs_type": "radio",
+    "raw": [
+     1.29,
+     0.76
+    ],
+    "raw_err": [
+     0.3,
+     0.21
+    ],
+    "raw_units": "mJy",
+    "reference": "2024ApJ...974..241A",
+    "telescope": "RACS.low",
+    "upperlimit": [
+     false,
+     false
+    ]
+   },
+   {
+    "corr_av": false,
+    "corr_host": false,
+    "corr_hostav": false,
+    "corr_k": false,
+    "corr_s": false,
+    "date": [
+     "59275.869988425926"
+    ],
+    "date_format": [
+     "mjd"
+    ],
+    "filter_key": [
+     "1367.5MHz"
+    ],
+    "obs_type": "radio",
+    "raw": [
+     0.56
+    ],
+    "raw_err": [
+     0.16
+    ],
+    "raw_units": "mJy",
+    "reference": "2024ApJ...974..241A",
+    "telescope": "RACS.mid",
+    "upperlimit": [
+     false
+    ]
+   },
+   {
+    "corr_av": false,
+    "corr_host": false,
+    "corr_hostav": false,
+    "corr_k": false,
+    "corr_s": false,
+    "date": [
+     "58164.469988425924",
+     "59156.76998842592"
+    ],
+    "date_format": [
+     "mjd",
+     "mjd"
+    ],
+    "filter_key": [
+     "3000.0MHz",
+     "3000.0MHz"
+    ],
+    "obs_type": "radio",
+    "raw": [
+     0.46,
+     0.48
+    ],
+    "raw_err": [
+     0,
+     0
+    ],
+    "raw_units": "mJy",
+    "reference": "2024ApJ...974..241A",
+    "telescope": "VLASS",
+    "upperlimit": [
+     true,
+     true
+    ]
+   }
+  ],
+  "reference_alias": [
+   {
+    "human_readable_name": "Anumarlapudi, Akash et al. (2024)",
+    "name": "2024ApJ...974..241A"
+   },
+   {
+    "human_readable_name": "Anumarlapudi, Akash et al. (2024)",
+    "name": "2024ApJ...974..241A"
+   }
+  ]
+ }
+}

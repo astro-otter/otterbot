@@ -1,0 +1,100 @@
+{
+ "identity": {
+  "aliases": [
+   "VAST J215418.2+002442"
+  ],
+  "dec_deg": 0.41,
+  "default_name": "VAST J215418.2+002442",
+  "otter_key": "6575893",
+  "otter_rev": "_lN0hAaG---",
+  "ra_deg": 328.58,
+  "snapshot_date": "2026-12-09"
+ },
+ "otter": {
+  "classification": {
+   "value": [
+    {
+     "confidence": 1,
+     "object_class": "TDE",
+     "reference": [
+      "2024ApJ...973..104D"
+     ]
+    }
+   ]
+  },
+  "coordinate": [
+   {
+    "coordinate_type": "equatorial",
+    "dec": 0.41,
+    "dec_units": "deg",
+    "ra": 328.58,
+    "ra_units": "deg",
+    "reference": [
+     "2024ApJ...973..104D"
+    ]
+   }
+  ],
+  "filter_alias": [
+   {
+    "filter_key": "3.0GHz",
+    "filter_name": "S",
+    "wave_eff": 99930819.33333333,
+    "wave_units": "nm"
+   }
+  ],
+  "name": {
+   "alias": [
+    {
+     "reference": [
+      "2024ApJ...973..104D"
+     ],
+     "value": "VAST J215418.2+002442"
+    }
+   ],
+   "default_name": "VAST J215418.2+002442"
+  },
+  "photometry": [
+   {
+    "date": [
+     58023,
+     59049
+    ],
+    "date_format": [
+     "mjd",
+     "mjd"
+    ],
+    "filter_key": [
+     "3.0GHz",
+     "3.0GHz"
+    ],
+    "obs_type": "radio",
+    "raw": [
+     2.3,
+     2.1
+    ],
+    "raw_err": [
+     0.2,
+     0.3
+    ],
+    "raw_units": "mJy",
+    "reference": "2024ApJ...973..104D",
+    "telescope": "VLASS",
+    "upperlimit": [
+     false,
+     false
+    ],
+    "val_av": false,
+    "val_host": false,
+    "val_hostav": false,
+    "val_k": false,
+    "val_s": false
+   }
+  ],
+  "reference_alias": [
+   {
+    "human_readable_name": "Dykaar, Hannah et al. (2024)",
+    "name": "2024ApJ...973..104D"
+   }
+  ]
+ }
+}

@@ -1,0 +1,93 @@
+{
+ "identity": {
+  "aliases": [
+   "2016fnl",
+   "AT2016fnl",
+   "iPTF 16fnl",
+   "iPTF-16fnl",
+   "iPTF16fnl"
+  ],
+  "dec_deg": 32.89375,
+  "default_name": "2016fnl",
+  "otter_key": "6576163",
+  "otter_rev": "_lbpJR8S--I",
+  "ra_deg": 7.487666666666666,
+  "snapshot_date": "2026-12-09"
+ },
+ "otter": {
+  "classification": {
+   "value": [
+    {
+     "confidence": 3.3,
+     "default": true,
+     "object_class": "TDE",
+     "reference": [
+      "2016ATel.9433....1G",
+      "2016TNSCR.615....1Y",
+      "2017ApJ...835...64G",
+      "2017ApJ...844...46B",
+      "2023PASP..135c4101G",
+      "2023arXiv230813595C",
+      "2024ApJ...974..241A",
+      "2024MNRAS.527.2452M"
+     ]
+    }
+   ]
+  },
+  "filter_alias": [
+   {
+    "filter_key": "887.5MHz",
+    "filter_name": "UHF",
+    "freq_eff": 887.5,
+    "freq_units": "MHz"
+   }
+  ],
+  "name": {
+   "alias": [],
+   "default_name": "2016fnl"
+  },
+  "photometry": [
+   {
+    "corr_av": false,
+    "corr_host": false,
+    "corr_hostav": false,
+    "corr_k": false,
+    "corr_s": false,
+    "date": [
+     "58750.422997685186",
+     "59676.422997685186"
+    ],
+    "date_format": [
+     "mjd",
+     "mjd"
+    ],
+    "filter_key": [
+     "887.5MHz",
+     "887.5MHz"
+    ],
+    "obs_type": "radio",
+    "raw": [
+     0.8,
+     0.6
+    ],
+    "raw_err": [
+     0,
+     0
+    ],
+    "raw_units": "mJy",
+    "reference": "2024ApJ...974..241A",
+    "telescope": "RACS",
+    "upperlimit": [
+     true,
+     true
+    ]
+   }
+  ],
+  "reference_alias": [
+   {
+    "human_readable_name": "Anumarlapudi, Akash et al. (2024)",
+    "name": "2024ApJ...974..241A"
+   }
+  ]
+ }
+}

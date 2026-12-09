@@ -1,0 +1,355 @@
+{
+ "identity": {
+  "aliases": [
+   "2018zr",
+   "AT 2018zr",
+   "AT2018zr",
+   "AT2018zr (PS18kh)",
+   "ATLAS18nej",
+   "PS18kh",
+   "ZTF18aabtxvd",
+   "at2018zr"
+  ],
+  "dec_deg": 34.262119,
+  "default_name": "2018zr",
+  "otter_key": "6988698",
+  "otter_rev": "_maExz0y---",
+  "ra_deg": 119.227287,
+  "snapshot_date": "2026-12-09"
+ },
+ "otter": {
+  "classification": {
+   "value": [
+    {
+     "confidence": 3.3,
+     "default": true,
+     "object_class": "TDE",
+     "reference": [
+      "2017ApJ...835...64G",
+      "2019ApJ...872..198V",
+      "2019ApJ...879..119H",
+      "2019ApJ...880..120H",
+      "2020TNSCR2246....1D",
+      "2023PASP..135c4101G",
+      "2023arXiv230813595C",
+      "2024ApJ...966..160G",
+      "2024MNRAS.527.2452M"
+     ]
+    }
+   ]
+  },
+  "date_reference": [
+   {
+    "date_format": "MJD",
+    "date_type": "peak",
+    "default": false,
+    "reference": [
+     "2024ApJ...966..160G"
+    ],
+    "value": "58214.0"
+   }
+  ],
+  "distance": [
+   {
+    "default": false,
+    "distance_type": "redshift",
+    "reference": [
+     "2024ApJ...966..160G"
+    ],
+    "value": "0.07100000232458115"
+   }
+  ],
+  "filter_alias": [
+   {
+    "filter_key": "0.2 - 12",
+    "filter_name": "0.2 - 12",
+    "wave_eff": 0.105071354604407,
+    "wave_max": 6.199209921660012,
+    "wave_min": 0.10332016536100022,
+    "wave_units": "nm"
+   },
+   {
+    "filter_key": "0.3 - 10",
+    "filter_name": "0.3 - 10",
+    "wave_eff": 0.12781876127134048,
+    "wave_max": 4.132806614440009,
+    "wave_min": 0.12398419843320027,
+    "wave_units": "nm"
+   }
+  ],
+  "name": {
+   "alias": [
+    {
+     "reference": [
+      "2024ApJ...966..160G"
+     ],
+     "value": "at2018zr"
+    },
+    {
+     "reference": [
+      "2024ApJ...966..160G"
+     ],
+     "value": "ZTF18aabtxvd"
+    }
+   ],
+   "default_name": "2018zr"
+  },
+  "photometry": [
+   {
+    "date": [
+     58220,
+     58241,
+     58569
+    ],
+    "date_format": [
+     "mjd",
+     "mjd",
+     "mjd"
+    ],
+    "filter_key": [
+     "0.2 - 12",
+     "0.2 - 12",
+     "0.2 - 12"
+    ],
+    "instrument": "XMM",
+    "obs_type": "xray",
+    "raw": [
+     2.8968340448848676e-14,
+     1.4758756283067553e-14,
+     3.217244585974541e-14
+    ],
+    "raw_err": [
+     3.983357804413726e-15,
+     2.662207416256347e-15,
+     3.65379449112825e-15
+    ],
+    "raw_err_detail": {
+     "lower": [
+      2.8228831981501204e-15,
+      1.88032653378569e-15,
+      2.5876718895764947e-15
+     ],
+     "upper": [
+      2.810421649430115e-15,
+      1.884600873795772e-15,
+      2.5795674783371655e-15
+     ]
+    },
+    "raw_units": [
+     "erg cm^-2 s^-1",
+     "erg cm^-2 s^-1",
+     "erg cm^-2 s^-1"
+    ],
+    "reference": [
+     "2024ApJ...966..160G"
+    ],
+    "telescope": "XMM-Newton",
+    "upperlimit": [
+     false,
+     false,
+     false
+    ],
+    "xray_model": [
+     {
+      "energy_units": "keV",
+      "max_energy": 10,
+      "min_energy": 0.3,
+      "model_name": "tdediscspec",
+      "model_referece": [
+       "2023MNRAS.519.5828M",
+       "2024ApJ...966..160G"
+      ],
+      "param_names": [
+       "T_p",
+       "R_p"
+      ],
+      "param_units": [
+       "K",
+       "cm"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       -100000,
+       -7000000000
+      ],
+      "param_value_upper_err": [
+       100000,
+       11000000000
+      ],
+      "param_values": [
+       1100000,
+       25000000000
+      ]
+     },
+     {
+      "energy_units": "keV",
+      "max_energy": 10,
+      "min_energy": 0.3,
+      "model_name": "tdediscspec",
+      "model_referece": [
+       "2023MNRAS.519.5828M",
+       "2024ApJ...966..160G"
+      ],
+      "param_names": [
+       "T_p",
+       "R_p"
+      ],
+      "param_units": [
+       "K",
+       "cm"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       -100000,
+       -6000000000
+      ],
+      "param_value_upper_err": [
+       200000,
+       10000000000
+      ],
+      "param_values": [
+       1000000,
+       20000000000
+      ]
+     },
+     {
+      "energy_units": "keV",
+      "max_energy": 10,
+      "min_energy": 0.3,
+      "model_name": "tdediscspec",
+      "model_referece": [
+       "2023MNRAS.519.5828M",
+       "2024ApJ...966..160G"
+      ],
+      "param_names": [
+       "T_p",
+       "R_p"
+      ],
+      "param_units": [
+       "K",
+       "cm"
+      ],
+      "param_upperlimit": [
+       false,
+       false
+      ],
+      "param_value_lower_err": [
+       -40000,
+       -60000000000
+      ],
+      "param_value_upper_err": [
+       60000,
+       100000000000
+      ],
+      "param_values": [
+       520000,
+       200000000000
+      ]
+     }
+    ]
+   },
+   {
+    "date": [
+     58205.0978850382,
+     58238.1291588762,
+     58426.1840920845,
+     58595.641577772,
+     58832.6887261667,
+     59592.6212818808
+    ],
+    "date_format": [
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd",
+     "mjd"
+    ],
+    "filter_key": [
+     "0.3 - 10",
+     "0.3 - 10",
+     "0.3 - 10",
+     "0.3 - 10",
+     "0.3 - 10",
+     "0.3 - 10"
+    ],
+    "instrument": "XRT",
+    "obs_type": "xray",
+    "raw": [
+     3.045211266e-14,
+     1.51754068355463e-14,
+     2.11716569707807e-14,
+     2.0985273306e-14,
+     3.9466063460000006e-14,
+     3.20730575e-13
+    ],
+    "raw_err": [
+     1.61841640958339e-14,
+     8.666158920115123e-15,
+     1.0367187494619897e-14,
+     1.955041961668434e-14,
+     1.606241660975331e-14,
+     0
+    ],
+    "raw_err_detail": {
+     "lower": [
+      -1.1443932180000002e-14,
+      -6.127899739253692e-15,
+      -7.330708579278103e-15,
+      -1.3824234286000001e-14,
+      -1.1357843707e-14,
+      0
+     ],
+     "upper": [
+      1.1443932180000002e-14,
+      6.127899739253692e-15,
+      7.330708579278103e-15,
+      1.3824234286000001e-14,
+      1.1357843707e-14,
+      0
+     ]
+    },
+    "raw_units": [
+     "erg cm^-2 s^-1",
+     "erg cm^-2 s^-1",
+     "erg cm^-2 s^-1",
+     "erg cm^-2 s^-1",
+     "erg cm^-2 s^-1",
+     "erg cm^-2 s^-1"
+    ],
+    "reference": [
+     "2024ApJ...966..160G"
+    ],
+    "telescope": "Swift",
+    "upperlimit": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     true
+    ],
+    "xray_model": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  ],
+  "reference_alias": [
+   {
+    "human_readable_name": "Guolo, Muryel et al. (2024)",
+    "name": "2024ApJ...966..160G"
+   }
+  ]
+ }
+}

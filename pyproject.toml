@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "otterbot"
+version = "0.0.1"
+description = "Automated ingestion of published transient photometry into OTTER"
+requires-python = ">=3.10"
+dependencies = [
+  "astro-otter",
+  "astropy",
+  "numpy",
+  "pandas",
+  "pyyaml",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[tool.setuptools.packages.find]
+include = ["otterbot*"]
+
+[tool.ruff]
+line-length = 88
