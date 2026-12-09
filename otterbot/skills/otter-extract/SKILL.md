@@ -52,7 +52,7 @@ new in this paper**. Set `use: false`, with a reason, for:
   set `unit_scale` (1e-14).
 - Magnitude system: every measurement gets `mag_system`, `AB` or `Vega`. Flux
   columns give `AB`, which is ignored, and leave the other three `mag_system*`
-  fields empty. Every magnitude column also gets a `mag_system_basis`:
+  fields null. Every magnitude column also gets a `mag_system_basis`:
   - `text`: the paper states it ("All magnitudes are in the AB system"). Give
     the sentence in `mag_system_evidence`, verbatim, like a flag's evidence.
   - `table`: the table states it, in a header, unit or note ("AB mag", an MRT
@@ -88,9 +88,8 @@ For each table answer, from the text, whether its photometry is:
 Answer `true` or `false` only when the paper states it, and give the evidence:
 `quote` is the supporting sentence copied **verbatim** from the text (without its
 `file:line:` prefix; keep it to one sentence), and `location` is that line's
-`file:line` prefix. If the paper does not say, the value is `unknown` and the
-quote and location are empty. Never guess; a missing answer is better than a
-wrong one.
+`file:line` prefix. If the paper does not say, the value is null and the quote
+and location are null. Never guess; a missing answer is better than a wrong one.
 
 ## Objects
 
@@ -98,14 +97,10 @@ List every transient with photometry in the used tables: its name as the paper
 writes it, aliases (TNS, survey and catalog names), and, when stated in the
 paper, RA/Dec (as written), redshift, classification (e.g. `TDE`, `SN Ia`,
 `SN IIb`, `GRB`) and discovery date (ISO). Each stated value needs a verbatim
-`quote` and `location` like the flags; leave a value empty if the paper does
-not give it.
+`quote` and `location` like the flags; leave a value null if the paper does not
+give it.
 
 ## Output
-
-Nothing in the schema can be null. Where a value is not given or does not
-apply, use its placeholder: `""` for text and dates, `-1` for numbers and column
-indices, `[]` for lists, and `unknown` for a true/false answer.
 
 Return only the JSON object matching the schema: `objects`, `tables` (one entry
 for every table id shown, used or not) and `notes` (anything a human vetter

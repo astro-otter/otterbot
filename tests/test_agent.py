@@ -7,13 +7,7 @@ from otterbot import heuristic
 from otterbot.extract import make_plan, system_prompt, user_message
 from otterbot.ledger import FileLedger, key_for
 from otterbot.llm import BudgetExceeded, JSONModel, ModelRefused
-from otterbot.plan import (
-    MODEL_PLAN_SCHEMA,
-    PLAN_SCHEMA,
-    TRIAGE_SCHEMA,
-    decode_model_plan,
-    encode_model_plan,
-)
+from otterbot.plan import TRIAGE_SCHEMA
 from otterbot.resolve import TNS, Resolver, name_variants
 from otterbot.triage import triage, triage_rules
 from otterbot.verify import TextIndex, verify_plan
@@ -149,7 +143,7 @@ def test_verify_plan_keeps_real_and_drops_invented(paper):
 
 def test_make_plan_with_model_counts_quotes(paper):
     plan = _model_plan(paper, "The photometry was K-corrected by us.")
-    m = JSONModel("x", "high", 10**6, client=FakeClient([encode_model_plan(plan)]))
+    m = JSONModel("x", "high", 10**6, client=FakeClient([plan]))
     out, warnings, quotes = make_plan(paper, "AT 2099abc", "2099ApJ...1....1X", m)
     assert quotes == {"verified": 0, "total": 2}
     assert out["tables"][0]["flags"]["corr_av"]["value"] is None
@@ -291,6 +285,8 @@ def test_jsonmodel_sends_workspace_header(monkeypatch):
 
 def test_schemas_avoid_patterns_the_api_rejects():
     """Structured outputs reject enum beside a type list, and constraints it ignores"""
+    from otterbot.plan import PLAN_SCHEMA, TRIAGE_SCHEMA
+
     bad = []
 
     def walk(node, path):
@@ -311,7 +307,7 @@ def test_schemas_avoid_patterns_the_api_rejects():
             for i, v in enumerate(node):
                 walk(v, f"{path}[{i}]")
 
-    walk(MODEL_PLAN_SCHEMA, "plan")
+    walk(PLAN_SCHEMA, "plan")
     walk(TRIAGE_SCHEMA, "triage")
     assert bad == []
 
@@ -402,29 +398,3 @@ def test_stated_magnitude_system_needs_a_real_quote(paper):
     assert failed == []
     assert {p["status"] for p in prov} == {"inferred"}
     assert all(p["location"].startswith("ms.tex:") for p in prov)
-
-
-def _unions(node) -> int:
-    if isinstance(node, dict):
-        own = isinstance(node.get("type"), list) or "anyOf" in node
-        return own + sum(_unions(v) for v in node.values())
-    if isinstance(node, list):
-        return sum(_unions(v) for v in node)
-    return 0
-
-
-def test_model_schema_has_no_unions():
-    # structured outputs compile at most 16 union-typed parameters
-    assert _unions(PLAN_SCHEMA) > 16
-    assert _unions(MODEL_PLAN_SCHEMA) == 0
-    assert _unions(TRIAGE_SCHEMA) == 0
-
-
-def test_model_plan_round_trip(paper):
-    plan = _model_plan(paper, "All photometry is corrected for Galactic extinction.")
-    encoded = encode_model_plan(plan)
-    t = encoded["tables"][0]
-    assert t["flags"]["corr_k"]["value"] == "unknown"
-    assert t["flags"]["corr_av"]["value"] == "true"
-    assert t["object_column"] == -1 and t["flags"]["corr_k"]["evidence"]["quote"] == ""
-    assert decode_model_plan(encoded) == plan
