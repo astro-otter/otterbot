@@ -73,3 +73,32 @@ python -m otterbot.evaluation.score --pred <run> --json report.json
   OTTER. Their values are compared as-is.
 - Correction flags in gold are often `None` (unknown). The number of scored
   flags is small, especially `corr_k` and `corr_s`.
+
+## Producing a run
+
+```bash
+python -m otterbot eval --out runs/NAME              # Claude triage and extraction
+python -m otterbot eval --out runs/NAME --no-model   # keyword triage, heuristic plan
+python -m otterbot.evaluation.score --pred runs/NAME
+```
+
+The harness resolves object names with TNS only (set `TNS_BOT_ID`,
+`TNS_BOT_NAME`, `TNS_API_KEY`). `--resolve-otter` also looks names up in OTTER,
+which copies the gold coordinates into the prediction, so coordinate scores from
+such a run mean nothing. Each case also gets `extra/plan.json` and
+`extra/warnings.json`, which show what a vetter would see.
+
+## Baselines
+
+| run | date | object recall | row recall (overall / mean per case) | value acc. | triage in-scope P / R |
+|---|---|---|---|---|---|
+| heuristic, no model | 2026-12-09 | 0.151 | 0.021 / 0.143 | 0.992 | 1.00 / 0.50 |
+
+The heuristic is the floor the Claude extractor has to beat. It builds rows for 7
+of the 28 papers. Where it does build rows they are accurate: value accuracy is
+0.99, dates match to within 0.01 d for 94% of rows, and upper-limit accuracy is
+0.99. It leaves correction flags, redshift, classification and discovery date
+unknown, because those come only from text that has been read. Overall row
+recall is dominated by `2021ApJ...908....4V`, which has 24,413 gold rows that
+are not in the arXiv source as tables, and by other papers whose data are only
+in VizieR or at the journal.
