@@ -7,11 +7,14 @@ from __future__ import annotations
 
 import functools
 import json
+import logging
 import os
 import re
 import time
 
 import requests
+
+log = logging.getLogger("otterbot.resolve")
 
 _TNS = re.compile(r"^(?:AT|SN|TDE)?\s*_?((?:19|20)\d\d[a-z]{1,4})$", re.I)
 
@@ -95,13 +98,23 @@ class TNS:
         marker = json.dumps(
             {"tns_id": int(self.bot_id), "type": "bot", "name": self.bot_name}
         )
-        for _ in range(3):
-            r = self.session.post(
-                self.API + endpoint,
-                headers={"User-Agent": f"tns_marker{marker}"},
-                data={"api_key": self.api_key, "data": json.dumps(query)},
-                timeout=60,
-            )
+        r = None
+        for attempt in range(3):
+            try:
+                r = self.session.post(
+                    self.API + endpoint,
+                    headers={"User-Agent": f"tns_marker{marker}"},
+                    data={"api_key": self.api_key, "data": json.dumps(query)},
+                    timeout=60,
+                )
+            except requests.RequestException as e:
+                # a slow or unreachable TNS leaves the name unresolved rather
+                # than failing the whole paper
+                log.warning(
+                    "TNS %s %s failed (attempt %d): %s", endpoint, query, attempt + 1, e
+                )
+                r = None
+                continue
             # TNS allows a few dozen requests a minute; wait for the window to reset
             headers = getattr(r, "headers", {}) or {}
             reset = int(headers.get("x-rate-limit-reset", 60) or 60)
@@ -111,7 +124,7 @@ class TNS:
             if headers.get("x-rate-limit-remaining") == "0":
                 time.sleep(reset + 1)
             break
-        if r.status_code != 200:
+        if r is None or r.status_code != 200:
             return None
         data = r.json().get("data") or {}
         return data.get("reply", data) if isinstance(data, dict) else data

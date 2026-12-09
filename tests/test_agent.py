@@ -432,3 +432,13 @@ def test_parse_json_accepts_a_fenced_reply():
     assert parse_json('```json\n{"a": 1}\n```') == {"a": 1}
     with pytest.raises(ValueError):
         parse_json("no json here")
+
+
+def test_tns_network_error_leaves_name_unresolved():
+    import requests
+
+    def post(url, **kw):
+        raise requests.ReadTimeout("slow")
+
+    tns = TNS(bot_id="1", bot_name="b", api_key="k", session=SimpleNamespace(post=post))
+    assert tns.resolve("AT 2099abc") is None
