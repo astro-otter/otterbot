@@ -1,0 +1,540 @@
+"""
+Apply an extraction plan to a paper's tables and produce OTTER documents.
+
+Every value is copied from a table cell ("direct") or computed from one by a stated
+method ("derived"). Statements about the data (corrections, magnitude system,
+reference epoch) come from the plan with a verified quote ("inferred") or are left
+unknown. Anything the builder had to assume is recorded in the document's
+provenance and in the report's needs_human list.
+"""
+
+from __future__ import annotations
+
+import re
+from collections import defaultdict
+from dataclasses import dataclass, field
+
+import astropy.units as u
+from astropy.coordinates import SkyCoord
+
+from .config import VERSION
+from .filters import band_wavelength_nm, normalize_band, radio_filter_key
+from .latex import Table
+from .plan import FLAG_KEYS
+from .values import parse_date, parse_measurement
+
+EXTRACTOR = f"otterbot {VERSION}"
+_THIS_WORK = re.compile(r"^(this (work|paper|study)|tw|present work|new)$", re.I)
+# conventional magnitude systems, used only when a paper does not say
+_DEFAULT_SYSTEM = {
+    **dict.fromkeys(["U", "B", "V", "R", "I", "J", "H", "K", "Ks", "Y"], "Vega"),
+    **dict.fromkeys(["u", "g", "r", "i", "z", "y", "c", "o", "w", "G", "L"], "AB"),
+    **dict.fromkeys(["UVW2", "UVM2", "UVW1", "U_UVOT", "B_UVOT", "V_UVOT"], "AB"),
+    **dict.fromkeys(["FUV", "NUV", "TESS"], "AB"),
+    **dict.fromkeys(["W1", "W2", "W3", "W4", "CH1", "CH2"], "Vega"),
+}
+
+
+@dataclass
+class Row:
+    obj: str
+    obs_type: str
+    filter_key: str
+    filter_alias: dict
+    mjd: float
+    raw: float
+    raw_err: float
+    raw_units: str
+    upperlimit: bool
+    telescope: str | None
+    instrument: str | None
+    table_id: str
+
+
+@dataclass
+class BuildReport:
+    rows_built: int = 0
+    rows_skipped: dict = field(default_factory=lambda: defaultdict(int))
+    needs_human: list = field(default_factory=list)
+    tables_used: list = field(default_factory=list)
+
+
+def _cell(row: list[str], j: int | None) -> str:
+    if j is None or j < 0 or j >= len(row):
+        return ""
+    return row[j].strip()
+
+
+def _carry(rows: list[list[str]], cols: list[int | None]) -> list[list[str]]:
+    """Fill empty cells from the row above in identifier columns (dates, names...)"""
+    out, last = [], {}
+    for r in rows:
+        r = list(r)
+        for j in cols:
+            if j is None or j >= len(r):
+                continue
+            if r[j].strip():
+                last[j] = r[j]
+            elif j in last:
+                r[j] = last[j]
+        out.append(r)
+    return out
+
+
+def _unit(spec: dict) -> tuple[str, float, str | None]:
+    """(raw_units string, multiplicative scale, magnitude system)"""
+    unit = (spec.get("unit") or "").strip()
+    scale = spec.get("unit_scale") or 1.0
+    if unit.lower() in ("mag", "mag(ab)", "ab", "abmag", "vega", "mag(vega)", ""):
+        system = spec.get("mag_system")
+        if unit.lower() in ("mag(ab)", "ab", "abmag"):
+            system = "AB"
+        if unit.lower() in ("vega", "mag(vega)"):
+            system = "Vega"
+        return "mag", 1.0, system
+    return str(u.Unit(unit)), scale, None
+
+
+def _filter_for(spec: dict, row: list[str], instrument: str | None):
+    """(filter_key, filter_alias dict) or (None, reason)"""
+    if spec["obs_type"] == "radio":
+        f = spec.get("frequency_ghz")
+        if spec.get("frequency_column") is not None:
+            m = parse_measurement(_cell(row, spec["frequency_column"]))
+            f = m.value if m else None
+        if not f:
+            return None, "no frequency"
+        key = radio_filter_key(f)
+        try:
+            from otter.util import freq_to_band
+
+            name = freq_to_band(f * u.GHz)
+        except Exception:
+            name = key
+        return key, {
+            "filter_key": key,
+            "filter_name": name,
+            "freq_eff": float(f),
+            "freq_units": "GHz",
+        }
+    if spec["obs_type"] == "xray":
+        band = spec.get("energy_band_kev")
+        if not band or len(band) != 2:
+            return None, "no X-ray energy band"
+        lo, hi = sorted(band)
+        key = f"{lo} - {hi}"
+        wmin = (hi * u.keV).to(u.nm, equivalencies=u.spectral()).value
+        wmax = (lo * u.keV).to(u.nm, equivalencies=u.spectral()).value
+        weff = (((lo + hi) / 2) * u.keV).to(u.nm, equivalencies=u.spectral()).value
+        return key, {
+            "filter_key": key,
+            "filter_name": key,
+            "wave_eff": weff,
+            "wave_min": wmin,
+            "wave_max": wmax,
+            "wave_units": "nm",
+        }
+    name = spec.get("filter")
+    if spec.get("filter_column") is not None:
+        name = _cell(row, spec["filter_column"])
+    band = normalize_band(name, instrument) if name else None
+    if band is None:
+        return None, f"unknown band {name!r}"
+    return band, {
+        "filter_key": band,
+        "filter_name": band,
+        "wave_eff": band_wavelength_nm(band, instrument),
+        "wave_units": "nm",
+    }
+
+
+def table_rows(t: Table, tp: dict, report: BuildReport, default_obj: str | None):
+    """Yield Row objects for one table plan"""
+    id_cols = (
+        [
+            tp.get("date_column"),
+            tp.get("object_column"),
+            tp.get("telescope_column"),
+            tp.get("instrument_column"),
+        ]
+        + [m.get("frequency_column") for m in tp["measurements"]]
+        + [m.get("filter_column") for m in tp["measurements"]]
+    )
+    rows = _carry(t.rows, id_cols)
+    for i, row in enumerate(rows):
+        ref = _cell(row, tp.get("reference_column"))
+        if ref and not _THIS_WORK.match(ref):
+            report.rows_skipped["literature row"] += len(tp["measurements"])
+            continue
+        obj = (
+            _cell(row, tp.get("object_column"))
+            or (t.groups[i] if tp.get("objects_from_group_rows") else None)
+            or tp.get("object_name")
+            or default_obj
+        )
+        if not obj:
+            report.rows_skipped["no object"] += len(tp["measurements"])
+            continue
+        mjd = parse_date(
+            _cell(row, tp["date_column"]), tp["date_format"], tp.get("date_offset_mjd")
+        )
+        if mjd is None:
+            report.rows_skipped["unparsed date"] += len(tp["measurements"])
+            continue
+        tel = _cell(row, tp.get("telescope_column")) or tp.get("telescope")
+        inst = _cell(row, tp.get("instrument_column")) or tp.get("instrument")
+        for spec in tp["measurements"]:
+            m = parse_measurement(_cell(row, spec["value_column"]))
+            if m is None or m.value is None:
+                continue  # empty cell: band not observed at this epoch
+            if spec.get("error_column") is not None:
+                e = parse_measurement(_cell(row, spec["error_column"]))
+                if e is not None and e.value is not None and m.err is None:
+                    m.err = abs(e.value)
+            key, alias = _filter_for(spec, row, inst)
+            if key is None:
+                report.rows_skipped[alias] += 1
+                continue
+            raw_units, scale, system = _unit(spec)
+            is_mag = raw_units == "mag"
+            if is_mag:
+                band = normalize_band(alias["filter_name"], inst) or ""
+                system = system or _DEFAULT_SYSTEM.get(band)
+                raw_units = "vega" if system == "Vega" else "mag(AB)"
+            upper = m.lowerlimit if is_mag else m.upperlimit
+            yield Row(
+                obj=obj.strip(),
+                obs_type=spec["obs_type"],
+                filter_key=key,
+                filter_alias=alias,
+                mjd=mjd,
+                raw=m.value * scale,
+                raw_err=(m.err or 0.0) * scale,
+                raw_units=raw_units,
+                upperlimit=bool(upper or m.upperlimit),
+                telescope=tel or None,
+                instrument=inst or None,
+                table_id=t.id,
+            )
+
+
+def _evidence_prov(fieldname: str, ev: dict, source: str) -> dict:
+    return {
+        "field": fieldname,
+        "status": "inferred",
+        "source": source,
+        "quote": ev.get("quote"),
+        "location": ev.get("location"),
+        "extractor": EXTRACTOR,
+    }
+
+
+def _dataset_provenance(t: Table, tp: dict, rows: list[Row]) -> list[dict]:
+    where = f"Table {t.id} ({t.label or t.caption[:60]}), {t.source} line {t.line}"
+    prov = [
+        {
+            "field": "raw",
+            "status": "direct",
+            "source": where,
+            "location": f"{t.source}:{t.line}",
+            "method": "columns "
+            + ", ".join(str(m["value_column"]) for m in tp["measurements"]),
+            "extractor": EXTRACTOR,
+        }
+    ]
+    if tp["date_format"] in ("phase", "mjd_offset", "jd_offset"):
+        prov.append(
+            {
+                "field": "date",
+                "status": "derived",
+                "source": where,
+                "method": f"MJD = column {tp['date_column']} + {tp['date_offset_mjd']}"
+                f" ({tp['date_format']})",
+                "quote": tp["date_offset_evidence"].get("quote"),
+                "location": tp["date_offset_evidence"].get("location"),
+                "extractor": EXTRACTOR,
+            }
+        )
+    elif tp["date_format"] in ("ymd_text", "iso", "jd", "decimal_year"):
+        prov.append(
+            {
+                "field": "date",
+                "status": "derived",
+                "source": where,
+                "method": f"converted {tp['date_format']} dates to MJD with astropy",
+                "extractor": EXTRACTOR,
+            }
+        )
+    else:
+        prov.append(
+            {
+                "field": "date",
+                "status": "direct",
+                "source": where,
+                "extractor": EXTRACTOR,
+            }
+        )
+    if any(r.raw_units in ("mag(AB)", "vega") for r in rows):
+        stated = any(m.get("mag_system") for m in tp["measurements"])
+        if not stated:
+            prov.append(
+                {
+                    "field": "raw_units",
+                    "status": "derived",
+                    "source": where,
+                    "method": "magnitude system not stated; assumed the conventional "
+                    "system for each band",
+                    "extractor": EXTRACTOR,
+                }
+            )
+    for k in FLAG_KEYS:
+        f = tp["flags"][k]
+        if f["value"] is not None:
+            prov.append(_evidence_prov(k, f["evidence"], "paper text"))
+    return prov
+
+
+def _hrn(bibcode: str, first_author: str | None) -> str:
+    year = bibcode[:4]
+    if first_author:
+        return f"{first_author.split(',')[0].strip()} et al. ({year})"
+    return bibcode
+
+
+def build_documents(
+    paper_tables: list[Table],
+    plan: dict,
+    bibcode: str,
+    resolve,
+    first_author: str | None = None,
+) -> tuple[list[dict], BuildReport]:
+    """
+    resolve(name) -> dict(default_name, aliases, ra_deg, dec_deg, reference,
+    in_otter) or None.
+    """
+    report = BuildReport()
+    tables = {t.id: t for t in paper_tables}
+    objects = {o["name"]: o for o in plan.get("objects", [])}
+    default_obj = next(iter(objects)) if len(objects) == 1 else None
+
+    per_obj = defaultdict(list)  # obj -> [(table, plan, rows)]
+    for tp in plan.get("tables", []):
+        if not tp.get("use") or tp["table_id"] not in tables:
+            continue
+        t = tables[tp["table_id"]]
+        rows = list(table_rows(t, tp, report, default_obj))
+        report.tables_used.append(t.id)
+        by_obj = defaultdict(list)
+        for r in rows:
+            by_obj[r.obj].append(r)
+        for obj, rs in by_obj.items():
+            per_obj[obj].append((t, tp, rs))
+
+    for name in objects:
+        per_obj.setdefault(name, [])
+
+    docs = []
+    for obj, chunks in per_obj.items():
+        meta = objects.get(obj) or _match_object(obj, objects)
+        doc, problems = _document(obj, meta, chunks, bibcode, resolve, first_author)
+        if doc is None:
+            report.needs_human += [f"{obj}: {p}" for p in problems]
+            continue
+        report.needs_human += [f"{obj}: {p}" for p in problems]
+        report.rows_built += sum(len(r) for _, _, r in chunks)
+        docs.append(doc)
+    return docs, report
+
+
+def _match_object(name: str, objects: dict) -> dict | None:
+    n = re.sub(r"[\s_]", "", name).lower()
+    for k, v in objects.items():
+        names = [k] + v.get("aliases", [])
+        if any(re.sub(r"[\s_]", "", x).lower() == n for x in names):
+            return v
+    return None
+
+
+def _document(obj, meta, chunks, bibcode, resolve, first_author):
+    problems = []
+    names = [obj] + ((meta or {}).get("aliases") or [])
+    resolved = None
+    for n in names:
+        resolved = resolve(n) if resolve else None
+        if resolved:
+            break
+
+    coord = None
+    if meta and meta.get("ra") and meta.get("dec"):
+        try:
+            sc = _parse_coord(meta["ra"], meta["dec"])
+            coord = {
+                "ra": float(sc.ra.deg),
+                "dec": float(sc.dec.deg),
+                "ra_units": "deg",
+                "dec_units": "deg",
+                "reference": [bibcode],
+                "coordinate_type": "equatorial",
+                "default": resolved is None,
+                "provenance": [
+                    {
+                        "field": "ra",
+                        "status": "direct",
+                        "source": "paper text",
+                        "quote": meta["coord_evidence"].get("quote"),
+                        "location": meta["coord_evidence"].get("location"),
+                        "extractor": EXTRACTOR,
+                    }
+                ],
+            }
+        except (ValueError, TypeError):
+            problems.append(
+                f"could not parse coordinates {meta['ra']!r} {meta['dec']!r}"
+            )
+    coords = [coord] if coord else []
+    if resolved:
+        coords.append(
+            {
+                "ra": resolved["ra_deg"],
+                "dec": resolved["dec_deg"],
+                "ra_units": "deg",
+                "dec_units": "deg",
+                "reference": resolved["reference"],
+                "coordinate_type": "equatorial",
+                "default": True,
+                "provenance": [
+                    {
+                        "field": "ra",
+                        "status": "derived",
+                        "source": resolved["source"],
+                        "method": f"resolved the name {resolved['matched_name']!r}",
+                        "extractor": EXTRACTOR,
+                    }
+                ],
+            }
+        )
+    if not coords:
+        return None, ["no coordinates: name not resolved and none in the paper"]
+
+    default_name = resolved["default_name"] if resolved else obj
+    aliases = {default_name, obj, *names, *((resolved or {}).get("aliases") or [])}
+    doc = {
+        "schema_version": {
+            "value": "0",
+            "comment": f"{EXTRACTOR}; from {bibcode}"
+            + (
+                "; object already in OTTER" if resolved and resolved["in_otter"] else ""
+            ),
+        },
+        "name": {
+            "default_name": default_name,
+            "alias": [
+                {"value": a, "reference": [bibcode]} for a in sorted(aliases) if a
+            ],
+        },
+        "coordinate": coords,
+        "reference_alias": [
+            {"name": bibcode, "human_readable_name": _hrn(bibcode, first_author)}
+        ],
+    }
+    refs = {bibcode}
+    for c in coords:
+        refs.update(c["reference"])
+
+    if meta:
+        _add_meta(doc, meta, bibcode)
+
+    if chunks:
+        doc["photometry"], doc["filter_alias"] = _photometry(chunks, bibcode)
+    for r in sorted(refs - {bibcode}):
+        doc["reference_alias"].append({"name": r, "human_readable_name": r})
+    return doc, problems
+
+
+def _parse_coord(ra, dec) -> SkyCoord:
+    ra, dec = str(ra).strip(), str(dec).strip()
+    if re.fullmatch(r"[-+]?\d+(\.\d+)?", ra) and re.fullmatch(r"[-+]?\d+(\.\d+)?", dec):
+        return SkyCoord(float(ra), float(dec), unit="deg")
+    for c in "hmsd°'\"′″":
+        ra = ra.replace(c, " ")
+        dec = dec.replace(c, " ")
+    return SkyCoord(ra, dec, unit=(u.hourangle, u.deg))
+
+
+def _add_meta(doc: dict, meta: dict, bibcode: str):
+    def prov(fieldname, ev):
+        return [_evidence_prov(fieldname, ev, "paper text") | {"status": "direct"}]
+
+    if meta.get("redshift") is not None:
+        doc.setdefault("distance", []).append(
+            {
+                "value": float(meta["redshift"]),
+                "distance_type": "redshift",
+                "reference": [bibcode],
+                "computed": False,
+                "provenance": prov("value", meta["redshift_evidence"]),
+            }
+        )
+    if meta.get("classification"):
+        doc["classification"] = {
+            "value": [
+                {
+                    "object_class": meta["classification"],
+                    "confidence": 1.0,
+                    "reference": [bibcode],
+                    "default": True,
+                    "provenance": prov("object_class", meta["classification_evidence"]),
+                }
+            ]
+        }
+    if meta.get("discovery_date"):
+        doc["date_reference"] = [
+            {
+                "value": meta["discovery_date"],
+                "date_format": "iso",
+                "date_type": "discovery",
+                "reference": [bibcode],
+                "computed": False,
+                "provenance": prov("value", meta["discovery_evidence"]),
+            }
+        ]
+
+
+def _photometry(chunks, bibcode):
+    datasets, aliases = [], {}
+    for t, tp, rows in chunks:
+        groups = defaultdict(list)
+        for r in rows:
+            groups[(r.obs_type, r.telescope)].append(r)
+        prov = _dataset_provenance(t, tp, rows)
+        for (obs_type, tel), rs in groups.items():
+            rs.sort(key=lambda r: r.mjd)
+            ds = {
+                "reference": bibcode,
+                "raw": [r.raw for r in rs],
+                "raw_err": [r.raw_err for r in rs],
+                "raw_units": [r.raw_units for r in rs],
+                "date": [r.mjd for r in rs],
+                "date_format": "mjd",
+                "filter_key": [r.filter_key for r in rs],
+                "obs_type": obs_type,
+                "upperlimit": [r.upperlimit for r in rs],
+                "provenance": prov,
+            }
+            if tel:
+                ds["telescope"] = tel
+            insts = {r.instrument for r in rs if r.instrument}
+            if insts:
+                ds["instrument"] = [r.instrument or "null" for r in rs]
+            for k in FLAG_KEYS:
+                v = tp["flags"][k]["value"]
+                if v is not None:
+                    ds[k] = bool(v)
+            if tp.get("upper_limit_sigma") and any(r.upperlimit for r in rs):
+                ds["sigma"] = [
+                    tp["upper_limit_sigma"] if r.upperlimit else "null" for r in rs
+                ]
+            datasets.append(ds)
+            for r in rs:
+                aliases[r.filter_key] = r.filter_alias
+    return datasets, list(aliases.values())

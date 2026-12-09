@@ -1,0 +1,201 @@
+import io
+import tarfile
+
+import pytest
+
+from otterbot import heuristic
+from otterbot.arxiv import safe_extract
+from otterbot.build import build_documents
+from otterbot.filters import normalize_band
+from otterbot.latex import clean, read_paper
+from otterbot.values import parse_date, parse_measurement
+
+TEX = r"""
+\documentclass{aastex631}
+\newcommand{\at}{AT\,2099abc}
+\begin{document}
+\title{Radio and optical observations of \at}
+We observed \at\ with the VLA. % a comment with & and \\
+All photometry is corrected for Galactic extinction.
+
+\begin{deluxetable}{lccc}
+\tablecaption{Radio observations of \at}
+\label{tab:radio}
+\tablehead{\colhead{Date} & \colhead{$\nu$} & \colhead{$F_\nu$} \\
+\colhead{(UTC)} & \colhead{(GHz)} & \colhead{(mJy)}}
+\startdata
+2099 May 24 & 5 & $0.09\pm 0.01$ \\
+ & 10 & $0.47\substack{+0.06 \\ -0.09}$ \\
+2099 May 29.5 & 5 & $<0.03$ \\
+\enddata
+\tablecomments{Upper limits are 3$\sigma$.}
+\end{deluxetable}
+
+\begin{table}
+\caption{Optical photometry}
+\begin{tabular}{lccc}
+\toprule
+MJD & $g$ & $r$ & Ref \\
+\midrule
+\multicolumn{4}{c}{AT2099abc} \\
+60000.1 & 18.50(3) & 18.20 $\pm$ 0.02 & this work \\
+60001.2 & $>$20.1 & \nodata & this work \\
+59990.0 & 19.0 & 19.1 & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{document}
+"""
+
+
+@pytest.fixture
+def paper(tmp_path):
+    (tmp_path / "ms.tex").write_text(TEX)
+    return read_paper(tmp_path)
+
+
+def test_read_paper_tables(paper):
+    assert [t.id for t in paper.tables] == ["T1", "T2"]
+    radio, optical = paper.tables
+    assert radio.caption == "Radio observations of AT 2099abc"
+    assert radio.columns == ["Date (UTC)", "ν (GHz)", "F_ν (mJy)"]
+    assert radio.rows[1] == ["", "10", "0.47 +0.06 /-0.09"]
+    assert "3σ" in radio.notes
+    assert optical.columns[:3] == ["MJD", "g", "r"]
+    assert optical.groups == ["AT2099abc"] * 3
+
+
+def test_text_has_line_numbers_and_no_comments(paper):
+    assert "main.tex" not in paper.text  # file name is ms.tex
+    assert (
+        "ms.tex:7: All photometry is corrected for Galactic extinction." in paper.text
+    )
+    assert "a comment" not in paper.text
+
+
+def test_clean():
+    assert clean(r"$18.5^{+0.1}_{-0.2}$") == "18.5 +0.1/-0.2"
+    assert clean(r"52$^{\dagger*}$") == "52"
+    assert clean(r"\textbf{V}") == "V"
+
+
+@pytest.mark.parametrize(
+    "cell,value,err,upper,lower",
+    [
+        ("0.09± 0.01", 0.09, 0.01, False, False),
+        ("<0.05", 0.05, None, True, False),
+        (">19.5", 19.5, None, False, True),
+        ("18.52(3)", 18.52, 0.03, False, False),
+        ("18.5 +0.1/-0.2", 18.5, 0.15, False, False),
+        ("1.2×10^-14 ± 3×10^-15", 1.2e-14, 3e-15, False, False),
+    ],
+)
+def test_parse_measurement(cell, value, err, upper, lower):
+    m = parse_measurement(cell)
+    assert m.value == pytest.approx(value)
+    assert (m.err is None and err is None) or m.err == pytest.approx(err)
+    assert (m.upperlimit, m.lowerlimit) == (upper, lower)
+
+
+def test_parse_measurement_empty():
+    assert parse_measurement("—") is None
+    assert parse_measurement("") is None
+
+
+def test_parse_date():
+    assert parse_date("2019 May 24.46", "ymd_text") == pytest.approx(58627.46)
+    assert parse_date("2458627.5", "jd") == pytest.approx(58627.0)
+    assert parse_date("55", "phase", 58572.0) == pytest.approx(58627.0)
+    assert parse_date("55", "phase", None) is None
+
+
+def test_normalize_band():
+    assert normalize_band("ZTF-g") == "g"
+    assert normalize_band("uvw1") == "UVW1"
+    assert normalize_band("b", "Swift/UVOT") == "B_UVOT"
+    assert normalize_band("nonsense") is None
+
+
+def test_heuristic_plan_and_build(paper):
+    objs = heuristic.objects_from_title("Radio and optical observations of AT 2099abc")
+    assert objs == ["AT2099abc"]
+    plan = heuristic.plan(paper.tables, "", objs)
+    radio, optical = plan["tables"]
+    assert radio["use"] and radio["date_format"] == "ymd_text"
+    assert optical["use"] and optical["reference_column"] == 3
+
+    def resolve(name):
+        return dict(
+            default_name="2099abc",
+            aliases=["AT2099abc"],
+            ra_deg=10.0,
+            dec_deg=-5.0,
+            reference=["TNS"],
+            in_otter=False,
+            source="TNS",
+            matched_name=name,
+        )
+
+    docs, report = build_documents(paper.tables, plan, "2099TEST....1A", resolve)
+    assert len(docs) == 1
+    from otter.schema import OtterSchema
+
+    OtterSchema.model_validate(docs[0])
+    phot = {p["obs_type"]: p for p in docs[0]["photometry"]}
+
+    # radio: carry-down date, asymmetric error, upper limit
+    r = phot["radio"]
+    assert r["raw"] == [0.09, 0.47, 0.03]
+    assert r["date"][:2] == [pytest.approx(r["date"][0])] * 2
+    assert r["upperlimit"] == [False, False, True]
+    assert r["filter_key"] == ["5.0GHz", "10.0GHz", "5.0GHz"]
+
+    # optical: wide table, literature row skipped, '>' mag is an upper limit,
+    # system assumed (AB for g/r) and recorded as derived provenance
+    o = phot["uvoir"]
+    assert o["raw"] == [18.5, 18.2, 20.1]
+    assert o["upperlimit"] == [False, False, True]
+    assert set(o["raw_units"]) == {"mag(AB)"}
+    assert report.rows_skipped["literature row"] == 2
+    assert any(
+        p["field"] == "raw_units" and p["status"] == "derived" for p in o["provenance"]
+    )
+
+
+def _tar(members):
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w:gz") as tf:
+        for name, data, kind in members:
+            ti = tarfile.TarInfo(name)
+            if kind == "file":
+                ti.size = len(data)
+                tf.addfile(ti, io.BytesIO(data))
+            else:
+                ti.type = tarfile.SYMTYPE
+                ti.linkname = data
+                tf.addfile(ti)
+    return buf.getvalue()
+
+
+def test_safe_extract_skips_unsafe_members(tmp_path):
+    blob = _tar(
+        [
+            ("ms.tex", b"hello", "file"),
+            ("../evil.tex", b"x", "file"),
+            ("/abs.tex", b"x", "file"),
+            ("link.tex", "/etc/passwd", "link"),
+            ("fig.png", b"\x89PNG", "file"),
+        ]
+    )
+    dest = tmp_path / "src"
+    written = safe_extract(blob, dest)
+    assert [p.name for p in written] == ["ms.tex"]
+    assert not (tmp_path / "evil.tex").exists()
+    assert not (dest / "link.tex").exists()
+
+
+def test_safe_extract_single_gzipped_file(tmp_path):
+    import gzip
+
+    written = safe_extract(gzip.compress(b"\\documentclass{x}"), tmp_path / "s")
+    assert written[0].read_text() == "\\documentclass{x}"
