@@ -1,0 +1,108 @@
+import datetime
+
+from otterbot import pipeline
+from otterbot.ads import Paper
+from otterbot.config import Settings
+from otterbot.ledger import FileLedger
+
+from .test_parsing import TEX
+
+
+class FakeADS:
+    def __init__(self, papers):
+        self.papers = papers
+
+    def new_refereed_transient_papers(self, since, until=None):
+        return self.papers
+
+
+def _resolve(name):
+    return {
+        "default_name": "2099abc",
+        "aliases": ["AT2099abc"],
+        "ra_deg": 10.0,
+        "dec_deg": -5.0,
+        "reference": ["TNS"],
+        "in_otter": False,
+        "source": "TNS",
+        "matched_name": name,
+    }
+
+
+def test_run_end_to_end(tmp_path, monkeypatch):
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "ms.tex").write_text(TEX)
+    monkeypatch.setattr(pipeline, "fetch_source", lambda *a: src)
+
+    papers = [
+        Paper(
+            bibcode="2099ApJ...900....1X",
+            arxiv_id="9905.00001",
+            title="Radio and optical observations of the TDE AT 2099abc",
+            abstract="We present VLA observations of the tidal disruption event.",
+            refereed=True,
+            first_author="Doe, J.",
+        ),
+        Paper(
+            bibcode="2099ApJ...900....2Y",
+            arxiv_id="9905.00002",
+            title="Simulations of tidal disruption events",
+            abstract="We model the disruption with hydrodynamics.",
+            refereed=True,
+        ),
+    ]
+    settings = Settings(work_dir=tmp_path / "work")
+    ledger = FileLedger(tmp_path / "ledger.json")
+    uploaded = []
+
+    def upload(doc):
+        uploaded.append(doc)
+        return f"key{len(uploaded)}"
+
+    out = pipeline.run(
+        settings,
+        FakeADS(papers),
+        ledger,
+        _resolve,
+        datetime.date(2099, 1, 1),
+        upload=upload,
+    )
+    assert out["ledger"] == {"uploaded": 1, "rejected_triage": 1}
+    e = ledger.get("9905.00001")
+    assert e["vetting_keys"] == ["key1"] and e["n_rows"] > 0
+    doc = uploaded[0]
+    assert doc["name"]["default_name"] == "2099abc"
+    assert all("provenance" in p for p in doc["photometry"])
+    assert (settings.work_dir / "out" / "9905.00001" / "000.json").exists()
+
+    # a second run skips both papers
+    uploaded.clear()
+    pipeline.run(
+        settings,
+        FakeADS(papers),
+        ledger,
+        _resolve,
+        datetime.date(2099, 1, 1),
+        upload=upload,
+    )
+    assert uploaded == []
+
+
+def test_failure_is_recorded_and_retried(tmp_path, monkeypatch):
+    def boom(*a):
+        raise OSError("arXiv down")
+
+    monkeypatch.setattr(pipeline, "fetch_source", boom)
+    p = Paper("2099ApJ...900....1X", "9905.00001", "AT 2099abc", "", True)
+    ledger = FileLedger(tmp_path / "ledger.json")
+    pipeline.run(
+        Settings(work_dir=tmp_path),
+        FakeADS([p]),
+        ledger,
+        _resolve,
+        datetime.date(2099, 1, 1),
+    )
+    e = ledger.get("9905.00001")
+    assert e["status"] == "failed" and "arXiv down" in e["error"]
+    assert ledger.needs_reprocessing("9905.00001", None)

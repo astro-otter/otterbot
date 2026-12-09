@@ -9,6 +9,8 @@ import re
 
 from .plan import TRIAGE_SCHEMA
 
+TRIAGE_KEYS = ("transient", "observational", "new_data", "photometry")
+
 SYSTEM = """You screen astronomy papers for OTTER, a curated database of published \
 photometry of astronomical transients (supernovae, tidal disruption events, \
 gamma-ray bursts and afterglows, kilonovae, fast blue optical transients, novae, \
