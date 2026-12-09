@@ -218,3 +218,15 @@ def test_input_files_from_a_relative_directory(tmp_path, monkeypatch):
     assert [t.caption for t in paper.tables] == ["Radio"]
     assert paper.tables[0].source == "tables/radio.tex"
     assert "secret" not in paper.text
+
+
+def test_unit_scale_from_header():
+    from otterbot.heuristic import _unit_from_header
+
+    assert _unit_from_header("flux (1e-13 erg / (s cm2))") == (
+        "erg / (s cm2)",
+        1e-13,
+        None,
+    )
+    assert _unit_from_header("Flux (10^-14 erg s^-1 cm^-2)")[1] == 1e-14
+    assert _unit_from_header("F (mJy)") == ("mJy", None, None)

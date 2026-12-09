@@ -33,9 +33,9 @@ _FLUX_UNIT = re.compile(
 def _unit_from_header(h: str) -> tuple[str | None, float | None, str | None]:
     """(unit, scale, mag_system) from a header like 'F_ν (mJy)' or 'Flux (10^-13 ...)'"""
     scale = None
-    m = re.search(r"10\s*\^?\s*\{?\s*([-−]?\d+)\s*\}?", h)
+    m = re.search(r"10\s*\^?\s*\{?\s*([-−]?\d+)\s*\}?|\b1e([-−+]?\d+)\b", h)
     if m:
-        scale = 10.0 ** int(m.group(1).replace("−", "-"))
+        scale = 10.0 ** int((m.group(1) or m.group(2)).replace("−", "-"))
     hl = h.lower()
     if "μjy" in hl or "ujy" in hl or "microjy" in hl:
         return "uJy", scale, None
