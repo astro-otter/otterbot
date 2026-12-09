@@ -79,10 +79,13 @@ class ADS:
     ) -> list[Paper]:
         """Refereed astronomy papers with an arXiv version, entered since `since`"""
         until_s = until.isoformat() if until else "*"
+        # entdate also moves when ADS re-indexes an old record, so bound the
+        # publication date too; refereed versions appear within ~2 years of arXiv
+        oldest = (since - datetime.timedelta(days=730)).strftime("%Y-%m")
         q = (
-            "collection:astronomy property:refereed doctype:article "
-            f"identifier:arXiv entdate:[{since.isoformat()} TO {until_s}] "
-            f"abs:({TRANSIENT_TERMS})"
+            "collection:astronomy property:refereed property:eprint_openaccess "
+            f"doctype:article entdate:[{since.isoformat()} TO {until_s}] "
+            f"pubdate:[{oldest} TO *] abs:({TRANSIENT_TERMS})"
         )
         return [p for p in self.search(q) if p.arxiv_id]
 
