@@ -705,7 +705,7 @@ def _photometry(chunks, bibcode):
                 "filter_key": [r.filter_key for r in rs],
                 "obs_type": obs_type,
                 "upperlimit": [r.upperlimit for r in rs],
-                "provenance": prov,
+                "provenance": list(prov),
             }
             if tel:
                 ds["telescope"] = tel
@@ -716,6 +716,21 @@ def _photometry(chunks, bibcode):
                 v = tp["flags"][k]["value"]
                 if v is not None:
                     ds[k] = bool(v)
+                elif obs_type == "radio":
+                    # OTTER convention: these optical/IR corrections do not apply
+                    # to radio flux densities
+                    ds[k] = False
+                    ds["provenance"].append(
+                        {
+                            "field": k,
+                            "status": "derived",
+                            "source": "otterbot convention",
+                            "method": f"{k} = False: the paper does not say, and "
+                            "extinction, host-subtraction, K- and S-corrections do "
+                            "not apply to radio flux densities",
+                            "extractor": EXTRACTOR,
+                        }
+                    )
             if tp.get("upper_limit_sigma") and any(r.upperlimit for r in rs):
                 ds["sigma"] = [
                     tp["upper_limit_sigma"] if r.upperlimit else "null" for r in rs

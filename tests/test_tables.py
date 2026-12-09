@@ -202,3 +202,25 @@ def test_phase_from_discovery_date_looked_up_in_tns(tmp_path):
     # without a discovery date anywhere, the rows are skipped and reported
     docs, report = build_documents(paper.tables, plan, "2099ApJ...1....1X", _resolve)
     assert report.rows_skipped["no reference epoch"] == 2
+
+
+def test_radio_correction_flags_default_false(tmp_path):
+    paper = _paper(tmp_path, PAIRED)
+    plan, t = _paired_plan(paper)
+    t["flags"]["corr_host"] = {
+        "value": True,
+        "evidence": {"quote": "stated", "location": "ms.tex:1"},
+    }
+    docs, _ = build_documents(paper.tables, plan, "2099ApJ...1....1X", _resolve)
+    ds = docs[0]["photometry"][0]
+    assert ds["obs_type"] == "radio"
+    assert ds["corr_host"] is True  # stated by the paper: kept
+    for k in ("corr_av", "corr_hostav", "corr_k", "corr_s"):
+        assert ds[k] is False
+    conv = [p for p in ds["provenance"] if p.get("source") == "otterbot convention"]
+    assert sorted(p["field"] for p in conv) == [
+        "corr_av",
+        "corr_hostav",
+        "corr_k",
+        "corr_s",
+    ]
