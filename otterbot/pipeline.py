@@ -55,6 +55,8 @@ def process_paper(
     """Run one paper (an ads.Paper) from source download to validated documents"""
     src = fetch_source(paper.arxiv_id, settings.work_dir, settings.user_agent)
     tex = read_paper(src)
+    if tex is None:
+        return PaperResult("no_machine_data", warnings=["no LaTeX source"])
 
     if triage_model is not None:
         t = triage(triage_model, paper.title, paper.abstract, tex.tables)

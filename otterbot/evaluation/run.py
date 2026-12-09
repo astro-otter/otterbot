@@ -74,6 +74,9 @@ def run_eval(
         except Exception as e:
             log.warning("%s: could not read source: %s", cid, e)
             continue
+        if tex is None:
+            log.warning("%s: no LaTeX source", cid)
+            continue
         if triage_model is not None:
             triage_out[cid] = triage(triage_model, p.title, p.abstract, tex.tables)
         else:

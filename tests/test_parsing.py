@@ -199,3 +199,22 @@ def test_safe_extract_single_gzipped_file(tmp_path):
 
     written = safe_extract(gzip.compress(b"\\documentclass{x}"), tmp_path / "s")
     assert written[0].read_text() == "\\documentclass{x}"
+
+
+def test_input_files_from_a_relative_directory(tmp_path, monkeypatch):
+    src = tmp_path / "src"
+    (src / "tables").mkdir(parents=True)
+    (src / "ms.tex").write_text(
+        "\\documentclass{aastex631}\n\\begin{document}\nIntro.\n"
+        "\\input{tables/radio}\n\\input{../outside}\n\\end{document}\n"
+    )
+    (src / "tables" / "radio.tex").write_text(
+        "\\begin{table}\\caption{Radio}\\begin{tabular}{cc}\n"
+        "MJD & Flux (mJy) \\\\\n58000 & 1.0 \\\\\n\\end{tabular}\\end{table}\n"
+    )
+    (tmp_path / "outside.tex").write_text("secret text\n")
+    monkeypatch.chdir(tmp_path)
+    paper = read_paper("src")
+    assert [t.caption for t in paper.tables] == ["Radio"]
+    assert paper.tables[0].source == "tables/radio.tex"
+    assert "secret" not in paper.text

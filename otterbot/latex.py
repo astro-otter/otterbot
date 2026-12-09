@@ -95,6 +95,7 @@ def assemble(main: Path, root: Path, depth: int = 0) -> list[tuple[str, int, str
     so later steps can cite where text came from.
     """
     out = []
+    here = main.relative_to(root).as_posix()
     for i, line in enumerate(_read(main).splitlines(), start=1):
         line = strip_comments(line)
         m = re.search(r"\\(?:input|include)\s*\{?\s*([^}\s]+)\s*\}?", line)
@@ -104,11 +105,11 @@ def assemble(main: Path, root: Path, depth: int = 0) -> list[tuple[str, int, str
             if not target.suffix:
                 target = target.with_suffix(".tex")
             if target.is_relative_to(root.resolve()) and target.exists():
-                out.append((main.name, i, line[: m.start()]))
+                out.append((here, i, line[: m.start()]))
                 out += assemble(target, root, depth + 1)
-                out.append((main.name, i, line[m.end() :]))
+                out.append((here, i, line[m.end() :]))
                 continue
-        out.append((main.relative_to(root).as_posix(), i, line))
+        out.append((here, i, line))
     return out
 
 
@@ -505,6 +506,7 @@ def body_text(lines: list[tuple[str, int, str]], macros: dict) -> str:
 
 
 def read_paper(src_dir: Path) -> Paper | None:
+    src_dir = Path(src_dir).resolve()
     main = find_main_tex(src_dir)
     if main is None:
         return None
