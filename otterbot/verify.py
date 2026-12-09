@@ -78,6 +78,26 @@ def verify_plan(plan: dict, text: str) -> tuple[dict, list[str]]:
                 failed.append(f"{t['table_id']} {k}: {f['evidence'].get('quote')!r}")
                 f["value"] = None
                 f["evidence"] = {"quote": None, "location": None}
+        for m in t.get("measurements", []) if t.get("use") else []:
+            # a system said to be stated in the text needs its quote; without
+            # one it is only an assumption
+            if m.get("mag_system_basis") == "text" and not _check(
+                m["mag_system_evidence"], index
+            ):
+                failed.append(
+                    f"{t['table_id']} column {m['value_column']} magnitude system:"
+                    f" {m['mag_system_evidence'].get('quote')!r}"
+                )
+                m["mag_system_basis"] = "assumed"
+                m["mag_system_evidence"] = {"quote": None, "location": None}
+                m["mag_system_reason"] = (
+                    "the quoted statement was not found in the paper"
+                    + (
+                        f"; {m['mag_system_reason']}"
+                        if m.get("mag_system_reason")
+                        else ""
+                    )
+                )
         if t.get("use") and t.get("date_format") == "phase":
             if not _check(t["date_offset_evidence"], index):
                 failed.append(f"{t['table_id']} phase reference epoch")
@@ -103,6 +123,11 @@ def count_quotes(plan: dict) -> int:
     n = 0
     for t in plan.get("tables", []):
         n += sum(t["flags"][k]["evidence"].get("quote") is not None for k in FLAG_KEYS)
+        if t.get("use"):
+            n += sum(
+                (m.get("mag_system_evidence") or {}).get("quote") is not None
+                for m in t.get("measurements", [])
+            )
     for o in plan.get("objects", []):
         n += sum(
             o[k].get("quote") is not None

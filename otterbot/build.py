@@ -85,14 +85,33 @@ def _unit(spec: dict) -> tuple[str, float, str | None]:
     """(raw_units string, multiplicative scale, magnitude system)"""
     unit = (spec.get("unit") or "").strip()
     scale = spec.get("unit_scale") or 1.0
-    if unit.lower() in ("mag", "mag(ab)", "ab", "abmag", "vega", "mag(vega)", ""):
-        system = spec.get("mag_system")
-        if unit.lower() in ("mag(ab)", "ab", "abmag"):
-            system = "AB"
-        if unit.lower() in ("vega", "mag(vega)"):
-            system = "Vega"
-        return "mag", 1.0, system
+    if is_magnitude(spec):
+        return "mag", 1.0, mag_system(spec)[0]
     return str(u.Unit(unit)), scale, None
+
+
+_MAG_UNITS = ("mag", "mag(ab)", "ab", "abmag", "vega", "mag(vega)", "")
+
+
+def is_magnitude(spec: dict) -> bool:
+    return (spec.get("unit") or "").strip().lower() in _MAG_UNITS
+
+
+def mag_system(spec: dict) -> tuple[str | None, str | None, str | None]:
+    """(system, basis, reason) for a magnitude column, before any band default"""
+    unit = (spec.get("unit") or "").strip().lower()
+    if unit in ("mag(ab)", "ab", "abmag"):
+        return "AB", "table", f"unit given as {spec['unit']!r}"
+    if unit in ("vega", "mag(vega)"):
+        return "Vega", "table", f"unit given as {spec['unit']!r}"
+    system = spec.get("mag_system")
+    if system is None:
+        return None, None, None
+    return (
+        system,
+        spec.get("mag_system_basis") or "assumed",
+        spec.get("mag_system_reason"),
+    )
 
 
 def _filter_for(spec: dict, row: list[str], instrument: str | None):
@@ -275,23 +294,54 @@ def _dataset_provenance(t: Table, tp: dict, rows: list[Row]) -> list[dict]:
             }
         )
     if any(r.raw_units in ("mag(AB)", "vega") for r in rows):
-        stated = any(m.get("mag_system") for m in tp["measurements"])
-        if not stated:
-            prov.append(
-                {
-                    "field": "raw_units",
-                    "status": "derived",
-                    "source": where,
-                    "method": "magnitude system not stated; assumed the conventional "
-                    "system for each band",
-                    "extractor": EXTRACTOR,
-                }
-            )
+        prov += _mag_system_provenance(tp, where)
     for k in FLAG_KEYS:
         f = tp["flags"][k]
         if f["value"] is not None:
             prov.append(_evidence_prov(k, f["evidence"], "paper text"))
     return prov
+
+
+def _mag_system_provenance(tp: dict, where: str) -> list[dict]:
+    """One line per magnitude column saying where its AB/Vega system came from"""
+    out = []
+    for m in tp["measurements"]:
+        if not is_magnitude(m):
+            continue
+        band = m.get("filter") or f"bands in column {m.get('filter_column')}"
+        label = f"column {m['value_column']} ({band})"
+        system, basis, reason = mag_system(m)
+        entry = {"field": "raw_units", "source": where, "extractor": EXTRACTOR}
+        if basis == "text":
+            ev = m.get("mag_system_evidence") or {}
+            entry |= {
+                "status": "inferred",
+                "source": "paper text",
+                "quote": ev.get("quote"),
+                "location": ev.get("location"),
+                "method": f"{label}: {system} magnitudes",
+            }
+        elif basis == "table":
+            entry |= {
+                "status": "direct",
+                "method": f"{label}: {system} magnitudes, {reason or 'from the table'}",
+            }
+        elif basis == "assumed":
+            entry |= {
+                "status": "derived",
+                "method": f"ASSUMED {system} magnitudes for {label}; the paper does "
+                f"not state the system. Reason: {reason or 'not given'}",
+            }
+        else:  # no model: the conventional system for each band
+            entry |= {
+                "status": "derived",
+                "method": f"ASSUMED the conventional system for each band in {label}"
+                " (Vega for Johnson-Cousins UBVRI, JHK and WISE; AB otherwise); the "
+                "paper does not state the system",
+            }
+        if entry not in out:
+            out.append(entry)
+    return out
 
 
 def _hrn(bibcode: str, first_author: str | None) -> str:

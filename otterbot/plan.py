@@ -75,7 +75,23 @@ _MEASUREMENT = {
         },
         # the API rejects enum beside a list of types, so spell out the null
         "mag_system": {
-            "anyOf": [{"type": "string", "enum": ["AB", "Vega"]}, {"type": "null"}]
+            "anyOf": [{"type": "string", "enum": ["AB", "Vega"]}, {"type": "null"}],
+            "description": "required for magnitudes, null for fluxes",
+        },
+        "mag_system_basis": {
+            "anyOf": [
+                {"type": "string", "enum": ["text", "table", "assumed"]},
+                {"type": "null"},
+            ],
+            "description": "text: the paper says so (quote it); table: the table's "
+            "header, units or notes say so; assumed: chosen from the filter and "
+            "telescope. null for fluxes",
+        },
+        "mag_system_evidence": _EVIDENCE,
+        "mag_system_reason": {
+            "type": ["string", "null"],
+            "description": "for 'table', the header or note that says so; for "
+            "'assumed', why this system fits the filter and telescope",
         },
         "obs_type": {"type": "string", "enum": ["uvoir", "radio", "xray"]},
     },
@@ -90,6 +106,9 @@ _MEASUREMENT = {
         "unit",
         "unit_scale",
         "mag_system",
+        "mag_system_basis",
+        "mag_system_evidence",
+        "mag_system_reason",
         "obs_type",
     ],
     "additionalProperties": False,

@@ -263,6 +263,14 @@ def plan_table(t: Table, default_object: str | None) -> dict:
     if not good:
         base["reason"] = "no measurement columns recognized"
         return base
+    for m in good:
+        # a system named in the header or caption; otherwise the builder assumes
+        stated = m["mag_system"] is not None
+        m["mag_system_basis"] = "table" if stated else None
+        m["mag_system_evidence"] = empty_evidence()
+        m["mag_system_reason"] = (
+            "named in the column header or caption" if stated else None
+        )
     base.update(use=True, measurements=good, reason="heuristic")
     return base
 

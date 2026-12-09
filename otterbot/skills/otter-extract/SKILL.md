@@ -50,7 +50,23 @@ new in this paper**. Set `use: false`, with a reason, for:
 - `unit`: an astropy unit string (`mJy`, `uJy`, `erg / (s cm2)`, `ct / s`) or
   `mag`. If the header carries a power of ten ("Flux (10^-14 erg s^-1 cm^-2)"),
   set `unit_scale` (1e-14).
-- `mag_system`: `AB` or `Vega` only if the paper says so; otherwise null.
+- Magnitude system: every magnitude column gets `mag_system` (`AB` or `Vega`)
+  and a `mag_system_basis` (all four `mag_system*` fields are null for flux
+  columns):
+  - `text`: the paper states it ("All magnitudes are in the AB system"). Give
+    the sentence in `mag_system_evidence`, verbatim, like a flag's evidence.
+  - `table`: the table states it, in a header, unit or note ("AB mag", an MRT
+    note). Put the wording in `mag_system_reason`.
+  - `assumed`: the paper does not say, so choose from the filter and the
+    telescope or instrument, and put your reasoning in `mag_system_reason`
+    (e.g. "ZTF g and r photometry is calibrated to Pan-STARRS in AB"). Almost
+    all modern transient photometry is AB: SDSS-like ugriz and grizy (ZTF,
+    ATLAS c/o, Pan-STARRS, DECam, LSST/Rubin, Las Cumbres, Gaia G), Swift/UVOT
+    and GALEX. Assume `Vega` only when the filter and telescope clearly point to
+    it, such as WISE/NEOWISE W1–W4, Spitzer IRAC, 2MASS-calibrated JHKs, or
+    Johnson–Cousins UBVRI calibrated to Landolt standards.
+  If one column mixes systems (e.g. telescopes calibrated differently), choose
+  the system of most of its rows and say which rows differ in `notes`.
 - `error_column`: the uncertainty column if errors are not inside the value cell.
 - Objects: `object_name` when the whole table is one object, `object_column` when
   a column names the object, `objects_from_group_rows` when full-width rows

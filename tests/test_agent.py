@@ -310,3 +310,91 @@ def test_schemas_avoid_patterns_the_api_rejects():
     walk(PLAN_SCHEMA, "plan")
     walk(TRIAGE_SCHEMA, "triage")
     assert bad == []
+
+
+def _resolve(name):
+    return {
+        "default_name": "2099abc",
+        "aliases": [],
+        "ra_deg": 10.0,
+        "dec_deg": -5.0,
+        "reference": ["TNS"],
+        "in_otter": False,
+        "source": "TNS",
+        "matched_name": name,
+    }
+
+
+def _optical_plan(paper, **system):
+    p = heuristic.plan(paper.tables, "AT 2099abc", ["AT2099abc"])
+    optical = next(t for t in p["tables"] if t["table_id"] == "T2")
+    for m in optical["measurements"]:
+        m.update(system)
+    return p
+
+
+def _mag_provenance(paper, plan):
+    from otterbot.build import build_documents
+    from otterbot.pipeline import validate
+
+    plan, failed = verify_plan(plan, paper.text)
+    docs, _ = build_documents(paper.tables, plan, "2099ApJ...1....1X", _resolve)
+    assert validate(docs[0]) is None
+    prov = [
+        p
+        for ph in docs[0]["photometry"]
+        if "mag(AB)" in ph["raw_units"] or "vega" in ph["raw_units"]
+        for p in ph["provenance"]
+        if p["field"] == "raw_units"
+    ]
+    return prov, failed
+
+
+def test_assumed_magnitude_system_is_recorded(paper):
+    plan = _optical_plan(
+        paper,
+        mag_system="AB",
+        mag_system_basis="assumed",
+        mag_system_reason="g and r from a modern survey are AB",
+    )
+    prov, failed = _mag_provenance(paper, plan)
+    assert failed == []
+    assert {p["status"] for p in prov} == {"derived"}
+    assert all(p["method"].startswith("ASSUMED AB magnitudes") for p in prov)
+    assert any(
+        "Reason: g and r from a modern survey are AB" in p["method"] for p in prov
+    )
+
+
+def test_stated_magnitude_system_needs_a_real_quote(paper):
+    # the fixture does not state a system, so any quote is invented
+    plan = _optical_plan(
+        paper,
+        mag_system="AB",
+        mag_system_basis="text",
+        mag_system_evidence={
+            "quote": "All magnitudes are in the AB system.",
+            "location": "x",
+        },
+        mag_system_reason=None,
+    )
+    prov, failed = _mag_provenance(paper, plan)
+    assert any("magnitude system" in f for f in failed)
+    assert {p["status"] for p in prov} == {"derived"}  # downgraded to an assumption
+    assert all("quoted statement was not found" in p["method"] for p in prov)
+
+    # a sentence that is in the text is kept, with its real location
+    plan = _optical_plan(
+        paper,
+        mag_system="AB",
+        mag_system_basis="text",
+        mag_system_evidence={
+            "quote": "All photometry is corrected for Galactic extinction.",
+            "location": "x",
+        },
+        mag_system_reason=None,
+    )
+    prov, failed = _mag_provenance(paper, plan)
+    assert failed == []
+    assert {p["status"] for p in prov} == {"inferred"}
+    assert all(p["location"].startswith("ms.tex:") for p in prov)
