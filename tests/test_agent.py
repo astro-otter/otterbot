@@ -1,0 +1,258 @@
+import json
+from types import SimpleNamespace
+
+import pytest
+
+from otterbot import heuristic
+from otterbot.extract import make_plan, system_prompt, user_message
+from otterbot.ledger import FileLedger, key_for
+from otterbot.llm import BudgetExceeded, JSONModel, ModelRefused
+from otterbot.plan import TRIAGE_SCHEMA
+from otterbot.resolve import TNS, Resolver, name_variants
+from otterbot.triage import triage, triage_rules
+from otterbot.verify import TextIndex, verify_plan
+
+from .test_parsing import TEX
+
+
+# --- a fake Anthropic client -------------------------------------------------
+
+
+class FakeStream:
+    def __init__(self, message):
+        self.message = message
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def get_final_message(self):
+        return self.message
+
+
+class FakeClient:
+    """Records requests and replies with canned JSON text"""
+
+    def __init__(self, replies, stop_reason="end_turn"):
+        self.replies = list(replies)
+        self.stop_reason = stop_reason
+        self.requests = []
+        self.beta = SimpleNamespace(messages=SimpleNamespace(stream=self._stream))
+
+    def _stream(self, **kw):
+        self.requests.append(kw)
+        text = json.dumps(self.replies.pop(0))
+        return FakeStream(
+            SimpleNamespace(
+                content=[
+                    SimpleNamespace(type="thinking", thinking=""),
+                    SimpleNamespace(type="text", text=text),
+                ],
+                stop_reason=self.stop_reason,
+                usage=SimpleNamespace(input_tokens=100, output_tokens=20),
+            )
+        )
+
+
+def test_jsonmodel_request_and_usage():
+    client = FakeClient([{"a": 1}])
+    m = JSONModel("claude-opus-5-5", "high", 10_000, client=client)
+    assert m.ask("sys", "user", {"type": "object"}) == {"a": 1}
+    req = client.requests[0]
+    assert req["model"] == "claude-opus-5-5"
+    assert req["output_config"]["effort"] == "high"
+    assert req["output_config"]["format"]["type"] == "json_schema"
+    assert req["fallbacks"] == "default"
+    assert m.usage.total == 120 and m.usage.calls == 1
+
+
+def test_jsonmodel_budget_and_refusal():
+    m = JSONModel("x", "low", 100, client=FakeClient([{}, {}]))
+    m.ask("s", "u", {})
+    with pytest.raises(BudgetExceeded):
+        m.ask("s", "u", {})
+    m = JSONModel("x", "low", 1000, client=FakeClient([{}], stop_reason="refusal"))
+    with pytest.raises(ModelRefused):
+        m.ask("s", "u", {})
+
+
+def test_triage_with_model_and_rules():
+    reply = {k: True for k in TRIAGE_SCHEMA["required"][:-1]} | {"reason": "ok"}
+    m = JSONModel("x", "low", 10_000, client=FakeClient([reply]))
+    assert triage(m, "Radio observations of AT2099abc", "We present ...", [])[
+        "photometry"
+    ]
+    r = triage_rules("A simulation of tidal disruption events", "We model ...", [])
+    assert r["transient"] and not r["observational"]
+    r = triage_rules(
+        "Radio observations of the TDE AT2099abc", "We present VLA observations of", []
+    )
+    assert r["transient"] and r["observational"] and r["photometry"]
+
+
+# --- extraction and quote verification ---------------------------------------
+
+
+@pytest.fixture
+def paper(tmp_path):
+    from otterbot.latex import read_paper
+
+    (tmp_path / "ms.tex").write_text(TEX)
+    return read_paper(tmp_path)
+
+
+def test_system_prompt_and_message(paper):
+    assert system_prompt().startswith("# Extracting photometry for OTTER")
+    msg, truncated = user_message("T", "2099ApJ...1....1X", paper.text, paper.tables)
+    assert "<tables>" in msg and "T1" in msg and not truncated
+
+
+def test_textindex_finds_quotes_with_locations(paper):
+    idx = TextIndex(paper.text)
+    loc = idx.find("All photometry is corrected for   Galactic extinction.")
+    assert loc is not None and loc.startswith("ms.tex:")
+    assert idx.find("All photometry is host subtracted.") is None
+    assert idx.find("photometry") is None  # too short to count as evidence
+
+
+def _model_plan(paper, flag_quote):
+    p = heuristic.plan(paper.tables, "AT 2099abc", ["AT2099abc"])
+    p["tables"][0]["flags"]["corr_av"] = {
+        "value": True,
+        "evidence": {"quote": flag_quote, "location": "ms.tex:1"},
+    }
+    p["objects"][0]["redshift"] = 0.05
+    p["objects"][0]["redshift_evidence"] = {
+        "quote": "at a redshift of z = 0.05",  # not in the text
+        "location": "ms.tex:2",
+    }
+    return p
+
+
+def test_verify_plan_keeps_real_and_drops_invented(paper):
+    plan = _model_plan(paper, "All photometry is corrected for Galactic extinction.")
+    plan, failed = verify_plan(plan, paper.text)
+    f = plan["tables"][0]["flags"]["corr_av"]
+    assert f["value"] is True and f["evidence"]["location"].startswith("ms.tex:")
+    assert f["evidence"]["location"] != "ms.tex:1"  # replaced by the real line
+    assert plan["objects"][0]["redshift"] is None
+    assert len(failed) == 1 and "redshift" in failed[0]
+
+
+def test_make_plan_with_model_counts_quotes(paper):
+    plan = _model_plan(paper, "The photometry was K-corrected by us.")
+    m = JSONModel("x", "high", 10**6, client=FakeClient([plan]))
+    out, warnings, quotes = make_plan(paper, "AT 2099abc", "2099ApJ...1....1X", m)
+    assert quotes == {"verified": 0, "total": 2}
+    assert out["tables"][0]["flags"]["corr_av"]["value"] is None
+    assert sum("unverified quote" in w for w in warnings) == 2
+
+
+def test_make_plan_heuristic(paper):
+    out, warnings, quotes = make_plan(paper, "AT 2099abc", "2099ApJ...1....1X")
+    assert quotes["total"] == 0 and any("heuristic" in w for w in warnings)
+    assert any(t["use"] for t in out["tables"])
+
+
+# --- ledger -------------------------------------------------------------------
+
+
+def test_file_ledger(tmp_path):
+    led = FileLedger(tmp_path / "ledger.json")
+    assert key_for("2103.06299v2") == "2103.06299"
+    led.upsert("2103.06299v1", status="candidate", arxiv_version="v1")
+    led.upsert("2103.06299v1", status="uploaded", arxiv_version="v1")
+    led.upsert("2104.00001", status="rejected_triage")
+    with pytest.raises(ValueError):
+        led.upsert("2104.00001", status="bogus")
+
+    led = FileLedger(tmp_path / "ledger.json")  # reload from disk
+    e = led.get("2103.06299")
+    assert [h["status"] for h in e["history"]] == ["candidate", "uploaded"]
+    assert not led.needs_reprocessing("2103.06299", "v1")
+    assert led.needs_reprocessing("2103.06299", "v2")
+    assert led.needs_reprocessing("2201.00001", None)
+    assert led.summary() == {"uploaded": 1, "rejected_triage": 1}
+    assert led.actionable() == []
+
+
+# --- resolution ---------------------------------------------------------------
+
+
+def test_name_variants():
+    v = name_variants("AT 2018hyz")
+    assert {"2018hyz", "AT2018hyz", "SN 2018hyz", "AT 2018hyz"} <= set(v)
+    assert name_variants("ASASSN-14li") == ["ASASSN-14li"]
+
+
+class FakeDB:
+    def __init__(self, docs):
+        self.docs = docs
+        self.queries = 0
+
+    def AQLQuery(self, q, bindVars, rawResults):
+        self.queries += 1
+        names = set(bindVars["names"])
+        return [
+            d
+            for d in self.docs
+            if d["name"]["default_name"] in names
+            or names & {a["value"] for a in d["name"].get("alias", [])}
+        ]
+
+
+def test_resolver_prefers_otter_and_caches():
+    doc = {
+        "_key": "123",
+        "name": {"default_name": "2018hyz", "alias": [{"value": "AT2018hyz"}]},
+        "coordinate": [
+            {
+                "ra": "10:06:50.871",
+                "dec": "+01:41:34.08",
+                "ra_units": "hour",
+                "dec_units": "deg",
+                "reference": ["2018TNSTR"],
+                "coordinate_type": "equatorial",
+                "default": True,
+            }
+        ],
+    }
+    db = FakeDB([doc])
+    r = Resolver(db, None)
+    out = r("AT 2018hyz")
+    assert out["in_otter"] and out["default_name"] == "2018hyz"
+    assert out["ra_deg"] == pytest.approx(151.712, abs=1e-3)
+    r("AT 2018hyz")
+    assert db.queries == 1
+    assert r("AT 2099zzz") is None
+
+
+class FakeResponse:
+    status_code = 200
+
+    def json(self):
+        return {
+            "data": {
+                "reply": {
+                    "objname": "2099abc",
+                    "name_prefix": "TDE",
+                    "radeg": 10.5,
+                    "decdeg": -20.25,
+                    "internal_names": "ZTF99aaaaaaa, ATLAS99abc",
+                }
+            }
+        }
+
+
+def test_tns_resolve():
+    calls = []
+    session = SimpleNamespace(post=lambda url, **kw: calls.append(kw) or FakeResponse())
+    tns = TNS(bot_id="1", bot_name="otterbot", api_key="k", session=session)
+    out = tns.resolve("AT 2099abc")
+    assert out["default_name"] == "2099abc"
+    assert out["aliases"] == ["TDE2099abc", "ZTF99aaaaaaa", "ATLAS99abc"]
+    assert json.loads(calls[0]["data"]["data"]) == {"objname": "2099abc"}
+    assert calls[0]["headers"]["User-Agent"].startswith("tns_marker")
+    assert tns.resolve("ASASSN-14li") is None
