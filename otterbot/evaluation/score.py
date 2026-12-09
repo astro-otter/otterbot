@@ -610,10 +610,18 @@ def load_pred(pred_dir: Path, case_id: str) -> list[dict]:
     ]
 
 
-def score_run(pred_dir, gold_dir="eval/gold", cases_path="eval/cases.yaml", tol=None):
+def score_run(
+    pred_dir, gold_dir="eval/gold", cases_path="eval/cases.yaml", tol=None, only=None
+):
+    """only: score just these case ids (a run over a subset of the cases)"""
     tol = tol or Tolerances()
     pred_dir, gold_dir = Path(pred_dir), Path(gold_dir)
     cases = yaml.safe_load(open(cases_path))
+    if only:
+        unknown = set(only) - {c["id"] for c in cases["positives"] + cases["negatives"]}
+        if unknown:
+            raise ValueError(f"unknown case ids: {sorted(unknown)}")
+        cases = {k: [c for c in v if c["id"] in only] for k, v in cases.items()}
     per_case, total = {}, defaultdict(int)
     for case in cases["positives"]:
         counts = score_case(
@@ -649,9 +657,12 @@ def main(argv=None):
     parser.add_argument("--gold", default="eval/gold")
     parser.add_argument("--cases", default="eval/cases.yaml")
     parser.add_argument("--json", help="write the full report here")
+    parser.add_argument(
+        "--case", action="append", help="score only this case id (repeatable)"
+    )
     args = parser.parse_args(argv)
 
-    report = score_run(args.pred, args.gold, args.cases)
+    report = score_run(args.pred, args.gold, args.cases, only=args.case)
     print("overall")
     for k, v in report["overall"].items():
         print(f"  {k:24s} {_fmt(v)}")

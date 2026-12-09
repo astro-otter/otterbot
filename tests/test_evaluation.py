@@ -248,3 +248,14 @@ def test_subset_to_reference():
     assert [c["object_class"] for c in sub["classification"]["value"]] == ["TDE"]
     assert [f["filter_key"] for f in sub["filter_alias"]] == ["6GHz"]
     assert [r["name"] for r in sub["reference_alias"]] == [BIB]
+
+
+def test_score_run_subset(tmp_path):
+    from otterbot.evaluation.score import score_run
+
+    full = score_run(tmp_path)
+    one = score_run(tmp_path, only=["2021ApJ___919__127C"])
+    assert list(one["cases"]) == ["2021ApJ___919__127C"]
+    assert one["counts"]["gold_rows"] < full["counts"]["gold_rows"]
+    with pytest.raises(ValueError):
+        score_run(tmp_path, only=["no_such_case"])
