@@ -8,7 +8,7 @@ from __future__ import annotations
 from importlib import resources
 
 from . import heuristic
-from .plan import PLAN_SCHEMA
+from .plan import MODEL_PLAN_SCHEMA, decode_model_plan
 from .verify import count_quotes, verify_plan
 
 # Papers are long; keep the request well inside the context window and tell a
@@ -42,7 +42,8 @@ def user_message(title: str, bibcode: str, text: str, tables) -> tuple[str, bool
 
 def plan_with_model(model, paper, title: str, bibcode: str) -> tuple[dict, list[str]]:
     msg, truncated = user_message(title, bibcode, paper.text, paper.tables)
-    plan = model.ask(system_prompt(), msg, PLAN_SCHEMA, max_tokens=64000)
+    reply = model.ask(system_prompt(), msg, MODEL_PLAN_SCHEMA, max_tokens=64000)
+    plan = decode_model_plan(reply)
     warnings = ["paper text was truncated for the model"] if truncated else []
     return plan, warnings
 

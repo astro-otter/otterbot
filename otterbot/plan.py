@@ -34,7 +34,7 @@ _FLAG = {
     "properties": {
         "value": {
             "type": ["boolean", "null"],
-            "description": "true/false if the paper says so, null if not stated",
+            "description": "true/false only if the paper says so",
         },
         "evidence": _EVIDENCE,
     },
@@ -44,7 +44,7 @@ _FLAG = {
 
 _COLREF = {
     "type": ["integer", "null"],
-    "description": "0-based column index in the table, or null",
+    "description": "0-based column index in the table",
 }
 
 _MEASUREMENT = {
@@ -71,7 +71,7 @@ _MEASUREMENT = {
         "unit_scale": {
             "type": ["number", "null"],
             "description": "multiply values by this (e.g. 1e-14 when the header "
-            "says 'Flux (10^-14 erg/s/cm^2)'), or null",
+            "says 'Flux (10^-14 erg/s/cm^2)')",
         },
         "mag_system": {
             "type": "string",
@@ -85,7 +85,7 @@ _MEASUREMENT = {
             ],
             "description": "text: the paper says so (quote it); table: the table's "
             "header, units or notes say so; assumed: chosen from the filter and "
-            "telescope. null for fluxes",
+            "telescope. None for fluxes",
         },
         "mag_system_evidence": _EVIDENCE,
         "mag_system_reason": {
@@ -260,3 +260,97 @@ def empty_evidence() -> dict:
 
 def unknown_flags() -> dict:
     return {k: {"value": None, "evidence": empty_evidence()} for k in FLAG_KEYS}
+
+
+# ---------------------------------------------------------------------------
+# The schema the model is constrained to.
+#
+# Structured outputs compile at most 16 parameters with union types, and every
+# nullable field is a union, so the model's schema has none: "not given" is a
+# placeholder instead ("" for text, -1 for numbers and column indices, [] for
+# lists, "unknown" for true/false), and decode_model_plan turns placeholders
+# back into None so the rest of otterbot sees PLAN_SCHEMA's shape.
+
+UNKNOWN = {"string": "", "integer": -1, "number": -1, "array": []}
+
+
+def _nullable(node: dict) -> tuple[dict, bool]:
+    """(the non-null form of node, whether node allowed null)"""
+    if isinstance(node.get("type"), list) and "null" in node["type"]:
+        types = [t for t in node["type"] if t != "null"]
+        return {**node, "type": types[0]}, True
+    if "anyOf" in node:
+        branches = [b for b in node["anyOf"] if b.get("type") != "null"]
+        if len(branches) < len(node["anyOf"]):
+            rest = {k: v for k, v in node.items() if k != "anyOf"}
+            return {**branches[0], **rest}, True
+    return node, False
+
+
+def _model_node(node: dict) -> dict:
+    node, nullable = _nullable(node)
+    t = node.get("type")
+    if t == "object":
+        node = {
+            **node,
+            "properties": {k: _model_node(v) for k, v in node["properties"].items()},
+        }
+    elif t == "array":
+        node = {**node, "items": _model_node(node["items"])}
+    if not nullable:
+        return node
+    desc = node.get("description", "")
+    if t == "boolean":
+        return {
+            "type": "string",
+            "enum": ["true", "false", "unknown"],
+            "description": (desc + "; 'unknown' if not stated").lstrip("; "),
+        }
+    if "enum" in node:
+        node = {**node, "enum": [*node["enum"], ""]}
+    placeholder = {"string": '""', "integer": "-1", "number": "-1", "array": "[]"}[t]
+    return {**node, "description": f"{desc} ({placeholder} if none)".lstrip()}
+
+
+MODEL_PLAN_SCHEMA = _model_node(PLAN_SCHEMA)
+
+
+def _decode(node: dict, value):
+    node, nullable = _nullable(node)
+    t = node.get("type")
+    if nullable:
+        if t == "boolean":
+            return {"true": True, "false": False}.get(value)
+        if value == UNKNOWN[t]:
+            return None
+    if t == "object" and isinstance(value, dict):
+        props = node["properties"]
+        return {k: _decode(props[k], v) if k in props else v for k, v in value.items()}
+    if t == "array" and isinstance(value, list):
+        return [_decode(node["items"], v) for v in value]
+    return value
+
+
+def decode_model_plan(plan: dict) -> dict:
+    """A plan in MODEL_PLAN_SCHEMA's form, with None for every placeholder"""
+    return _decode(PLAN_SCHEMA, plan)
+
+
+def _encode(node: dict, value):
+    node, nullable = _nullable(node)
+    t = node.get("type")
+    if value is None and nullable:
+        return "unknown" if t == "boolean" else UNKNOWN[t]
+    if nullable and t == "boolean":
+        return "true" if value else "false"
+    if t == "object" and isinstance(value, dict):
+        props = node["properties"]
+        return {k: _encode(props[k], v) if k in props else v for k, v in value.items()}
+    if t == "array" and isinstance(value, list):
+        return [_encode(node["items"], v) for v in value]
+    return value
+
+
+def encode_model_plan(plan: dict) -> dict:
+    """The inverse of decode_model_plan (for tests and examples)"""
+    return _encode(PLAN_SCHEMA, plan)
