@@ -165,9 +165,26 @@ def filter_wavelengths(doc: dict) -> dict:
     return out
 
 
+def filter_bands_kev(doc: dict) -> dict:
+    """filter_key -> (low, high) energy in keV, for filters with a wavelength range"""
+    out = {}
+    for f in doc.get("filter_alias") or []:
+        try:
+            unit = u.Unit(f["wave_units"])
+            ends = [
+                (float(f[k]) * unit).to(u.keV, equivalencies=u.spectral()).value
+                for k in ("wave_min", "wave_max")
+            ]
+            out[f["filter_key"]] = (min(ends), max(ends))
+        except (KeyError, ValueError, TypeError):
+            continue
+    return out
+
+
 def photometry_rows(doc: dict) -> list[dict]:
     """Flatten an OTTER document's photometry into per-row dicts"""
     waves = filter_wavelengths(doc)
+    bands = filter_bands_kev(doc)
     rows = []
     for ids, ds in enumerate(doc.get("photometry") or []):
         n = len(ds.get("raw") or [])
@@ -195,6 +212,7 @@ def photometry_rows(doc: dict) -> list[dict]:
                     "obs_type": str(cols["obs_type"][i]).lower(),
                     "filter_key": str(fk),
                     "wave_nm": waves.get(fk),
+                    "band_kev": bands.get(fk),
                     "mjd": to_mjd(cols["date"][i], cols["date_format"][i]),
                     "kind": kind,
                     "system": system,
@@ -211,9 +229,20 @@ def photometry_rows(doc: dict) -> list[dict]:
 # matching
 
 
+def _band_overlap(a: tuple, b: tuple) -> float:
+    """Overlap of two energy bands as a fraction of their union, in log energy"""
+    lo, hi = max(a[0], b[0]), min(a[1], b[1])
+    if hi <= lo:
+        return 0.0
+    return math.log(hi / lo) / math.log(max(a[1], b[1]) / min(a[0], b[0]))
+
+
 def _same_filter(g: dict, p: dict, tol: Tolerances) -> bool:
     if g["obs_type"] != p["obs_type"]:
         return False
+    # X-ray: OTTER's effective wavelength conventions vary, so compare the bands
+    if g["obs_type"] == "xray" and g.get("band_kev") and p.get("band_kev"):
+        return _band_overlap(g["band_kev"], p["band_kev"]) >= 0.7
     if g["wave_nm"] and p["wave_nm"]:
         rel = tol.wave_rel.get(g["obs_type"], 0.05)
         return abs(g["wave_nm"] - p["wave_nm"]) <= rel * g["wave_nm"]

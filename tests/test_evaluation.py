@@ -259,3 +259,13 @@ def test_score_run_subset(tmp_path):
     assert one["counts"]["gold_rows"] < full["counts"]["gold_rows"]
     with pytest.raises(ValueError):
         score_run(tmp_path, only=["no_such_case"])
+
+
+def test_xray_bands_match_by_overlap():
+    from otterbot.evaluation.score import _band_overlap
+
+    assert _band_overlap((0.3, 10), (0.2, 12)) >= 0.7
+    assert _band_overlap((0.5, 10), (0.3, 10)) >= 0.7
+    assert _band_overlap((0.3, 2), (0.3, 10)) < 0.7  # soft vs broad
+    assert _band_overlap((2, 10), (0.3, 10)) < 0.7  # hard vs broad
+    assert _band_overlap((0.3, 2), (2, 10)) == 0
