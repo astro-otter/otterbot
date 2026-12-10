@@ -345,6 +345,8 @@ def _evidence_prov(fieldname: str, ev: dict, source: str) -> dict:
 
 def _dataset_provenance(t: Table, tp: dict, rows: list[Row]) -> list[dict]:
     where = f"Table {t.id} ({t.label or t.caption[:60]}), {t.source} line {t.line}"
+    if t.url:
+        where += f", downloaded from {t.url}"
     prov = [
         {
             "field": "raw",
