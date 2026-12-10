@@ -10,6 +10,7 @@ them says what the columns are.
 from __future__ import annotations
 
 import csv
+import json
 import io
 import re
 import warnings
@@ -112,6 +113,21 @@ def read_csv(path: Path, rel: str) -> Table | None:
     )
 
 
+def _download_url(path: Path, src_dir: Path) -> str | None:
+    """The URL a fetched file came from, from the SOURCES.json beside it"""
+    for d in [path.parent, *path.parent.parents]:
+        sources = d / "SOURCES.json"
+        if sources.exists():
+            try:
+                urls = json.loads(sources.read_text())
+            except ValueError:
+                return None
+            return urls.get(path.relative_to(d).as_posix())
+        if d == src_dir:
+            return None
+    return None
+
+
 def read_datafiles(src_dir: Path) -> tuple[list[Table], list[str]]:
     """Tables from data files, and text lines ('file:line: ...') from MRT headers"""
     src_dir = Path(src_dir)
@@ -134,4 +150,5 @@ def read_datafiles(src_dir: Path) -> tuple[list[Table], list[str]]:
                 tables.append(t)
     for i, t in enumerate(tables, 1):
         t.id = f"M{i}"
+        t.url = _download_url(src_dir / t.source, src_dir)
     return tables, text

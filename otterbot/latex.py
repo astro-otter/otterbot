@@ -26,6 +26,7 @@ class Table:
     source: str  # file name
     line: int  # line in `source` where the table starts
     notes: str = ""
+    url: str | None = None  # where a downloaded data file came from
 
     @property
     def columns(self) -> list[str]:
@@ -43,6 +44,8 @@ class Table:
         if self.label:
             lines.append(f"label: {self.label}")
         lines.append(f"source: {self.source} line {self.line}")
+        if self.url:
+            lines.append(f"downloaded from: {self.url}")
         lines.append(f"rows: {len(self.rows)}")
         lines.append(
             "columns: " + " | ".join(f"{j}:{c}" for j, c in enumerate(self.columns))

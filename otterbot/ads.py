@@ -6,12 +6,16 @@ refereed-status / data-link lookups.
 from __future__ import annotations
 
 import datetime
+import json
 from dataclasses import dataclass, field
 
 import requests
 
 API = "https://api.adsabs.harvard.edu/v1/search"
-FIELDS = "bibcode,first_author,identifier,title,abstract,property,data,doctype,entdate,pub,doi"
+FIELDS = (
+    "bibcode,first_author,identifier,title,abstract,property,data,links_data,"
+    "doctype,entdate,pub,doi"
+)
 
 # Broad on purpose: triage decides what is in scope, discovery should not miss.
 TRANSIENT_TERMS = (
@@ -35,6 +39,19 @@ class Paper:
     first_author: str | None = None
 
 
+def _data_urls(links: list) -> list[str]:
+    """URLs of the 'data' links ADS lists for a paper (archives, Zenodo, ...)"""
+    out = []
+    for link in links:
+        try:
+            d = json.loads(link) if isinstance(link, str) else link
+        except ValueError:
+            continue
+        if d.get("type") == "data" and d.get("url"):
+            out.append(d["url"])
+    return out
+
+
 def _paper(doc: dict) -> Paper:
     arxiv = [i for i in doc.get("identifier", []) if i.startswith("arXiv:")]
     return Paper(
@@ -43,10 +60,13 @@ def _paper(doc: dict) -> Paper:
         title=(doc.get("title") or [""])[0],
         abstract=doc.get("abstract", ""),
         refereed="REFEREED" in doc.get("property", []),
-        data_links=doc.get("data", []),
+        data_links=_data_urls(doc.get("links_data") or []),
         entdate=doc.get("entdate"),
         pub=doc.get("pub"),
-        doi=(doc.get("doi") or [None])[0],
+        # the journal DOI, not the arXiv one (10.48550/...)
+        doi=next(
+            (d for d in doc.get("doi") or [] if not d.startswith("10.48550/")), None
+        ),
         first_author=doc.get("first_author"),
     )
 
