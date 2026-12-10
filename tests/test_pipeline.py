@@ -88,6 +88,21 @@ def test_run_end_to_end(tmp_path, monkeypatch):
     )
     assert uploaded == []
 
+    # processed again (here: marked failed by hand), its earlier upload is replaced
+    ledger.upsert("9905.00001", status="failed")
+    discarded = []
+    pipeline.run(
+        settings,
+        FakeADS(papers),
+        ledger,
+        _resolve,
+        datetime.date(2099, 1, 1),
+        upload=lambda doc: "key-new",
+        discard=lambda keys: discarded.extend(keys) or keys,
+    )
+    assert discarded == ["key1"]
+    assert ledger.get("9905.00001")["vetting_keys"] == ["key-new"]
+
 
 def test_failure_is_recorded_and_retried(tmp_path, monkeypatch):
     def boom(*a):

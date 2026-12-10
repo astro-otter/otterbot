@@ -23,3 +23,25 @@ class VettingUploader:
     def __call__(self, doc: dict) -> str | None:
         saved = self.db.upload(doc, collection="vetting")
         return getattr(saved, "_key", None)
+
+    def discard(self, keys: list[str]) -> list[str]:
+        """
+        Remove otterbot's earlier documents from vetting, unless a person has
+        approved them (otter-web tags those '| approved' and keeps them).
+        Returns the keys removed.
+        """
+        query = """
+            FOR k IN @keys
+              LET d = DOCUMENT(CONCAT("vetting/", k))
+              FILTER d != null
+              FILTER NOT REGEX_TEST(d.schema_version.comment || "", @approved, true)
+              REMOVE d IN vetting
+              RETURN OLD._key
+        """
+        return list(
+            self.db.AQLQuery(
+                query,
+                bindVars={"keys": list(keys), "approved": "\\|\\s*approved\\s*$"},
+                rawResults=True,
+            )
+        )

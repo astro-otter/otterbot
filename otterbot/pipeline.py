@@ -127,13 +127,15 @@ def run(
     triage_model=None,
     upload=None,
     limit: int | None = None,
+    discard=None,
 ) -> dict:
     """
     Process newly refereed papers. Every schema-valid document is uploaded to
     vetting (if `upload` is given), where a person approves it; the problems found
     along the way are kept in the ledger entry. Papers that produced no valid
     document wait in the ledger as needs_human. Documents are also written under
-    work_dir/out.
+    work_dir/out. When a paper is processed again, discard(keys) removes the
+    documents its earlier run left in vetting that nobody has approved yet.
     """
     papers = ads.new_refereed_transient_papers(since, until)
     todo = [p for p in papers if ledger.needs_reprocessing(p.arxiv_id, None)]
@@ -143,6 +145,7 @@ def run(
 
     for p in todo:
         key = p.arxiv_id
+        earlier = (ledger.get(key) or {}).get("vetting_keys") or []
         ledger.upsert(
             key, status="candidate", bibcode=p.bibcode, title=p.title, refereed=True
         )
@@ -179,6 +182,13 @@ def run(
             vetting_keys=uploaded,
             extractor="model" if extract_model else "heuristic",
         )
+        stale = [k for k in earlier if k not in uploaded]
+        if stale and discard is not None:
+            try:
+                gone = discard(stale)
+                log.info("%s: removed superseded vetting documents %s", key, gone)
+            except Exception as e:  # an old document left behind is not fatal
+                log.warning("%s: could not remove %s from vetting: %s", key, stale, e)
         log.info("%s %s: %s (%d rows)", key, p.bibcode, status, res.rows)
 
     usage = {}

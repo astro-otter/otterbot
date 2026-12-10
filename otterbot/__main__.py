@@ -89,6 +89,7 @@ def cmd_run(args, settings: Settings):
         triage,
         upload,
         args.limit,
+        upload.discard if upload is not None else None,
     )
     print(json.dumps(summary, indent=1))
 
