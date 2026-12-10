@@ -9,6 +9,12 @@ predictable names, built from the article's Crossref metadata:
   https://content.cld.iop.org/journals/<print ISSN>/<volume>/<issue>/<page>/
       revision1/<journal code><DOI suffix>t<N>_mrt.txt
 
+Only articles that Crossref lists under a CC BY licence are fetched: IOP's text
+and data mining policy leaves gold open access content to its Creative Commons
+licence, but restricts automated use of subscription content
+(https://ioppublishing.org/legal/textanddataminingpolicy/). AAS articles
+accepted after 11 October 2021 are CC BY.
+
 Table numbers need not be contiguous (a paper may publish only t3 as an MRT), so
 t1..t{MAX_TABLES} are each checked with a HEAD request, slowly.
 """
@@ -65,6 +71,14 @@ def aas_journal(doi: str | None):
     return code, issn, m.group(2).lower()
 
 
+def is_cc_by(crossref: dict) -> bool:
+    """Whether Crossref lists a CC BY licence (not BY-NC etc.) for the article"""
+    return any(
+        re.search(r"creativecommons\.org/licenses/by/", lic.get("URL", ""))
+        for lic in crossref.get("license") or []
+    )
+
+
 def mrt_base_urls(doi: str, crossref: dict) -> list[str]:
     """Directory URLs (one per revision) where the article's MRTs would be"""
     code, issn, suffix = aas_journal(doi)
@@ -90,6 +104,9 @@ def fetch_aas_mrts(doi: str, dest: Path, user_agent: str, session=None) -> list[
     meta = r.json()["message"]
     if not meta.get("volume") or not (meta.get("page") or meta.get("article-number")):
         return []  # not yet in an issue
+    if not is_cc_by(meta):
+        log.info("%s is not CC BY; its journal tables are not fetched", doi)
+        return []
 
     written, sources = [], {}
     for base in mrt_base_urls(doi, meta):

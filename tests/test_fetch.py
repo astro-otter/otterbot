@@ -15,6 +15,7 @@ from otterbot.zenodo import fetch_zenodo, record_ids
 from .test_datafiles import MRT
 
 UA = "otterbot-test"
+CC_BY = "https://creativecommons.org/licenses/by/4.0/"
 
 
 @pytest.fixture(autouse=True)
@@ -54,7 +55,12 @@ def test_fetch_aas_mrts_builds_urls_and_skips_missing_tables(tmp_path):
     session = FakeSession(
         {
             "https://api.crossref.org/works/10.3847/2041-8213/add7de": {
-                "message": {"volume": "985", "issue": "2", "page": "L48"}
+                "message": {
+                    "volume": "985",
+                    "issue": "2",
+                    "page": "L48",
+                    "license": [{"URL": CC_BY, "content-version": "vor"}],
+                }
             },
             f"{base}t3_mrt.txt": MRT.encode(),  # only Table 3 is an MRT
             f"{base}t4_mrt.txt": b"<html>not an MRT</html>",
@@ -146,3 +152,25 @@ def test_polite_waits_for_the_hosts_crawl_delay(monkeypatch):
     journal._polite(session, "GET", "https://zenodo.org/records/1/export/json", UA)
     journal._polite(session, "GET", "https://zenodo.org/records/2/export/json", UA)
     assert sleeps == [9.0]
+
+
+def test_journal_tables_only_for_cc_by_articles(tmp_path):
+    crossref = "https://api.crossref.org/works/10.3847/1538-4357/aaa001"
+    tdm = "https://iopscience.iop.org/info/page/text-and-data-mining"
+    session = FakeSession(
+        {
+            crossref: {
+                "message": {
+                    "volume": "900",
+                    "issue": "1",
+                    "page": "1",
+                    "license": [{"URL": tdm, "content-version": "tdm"}],
+                }
+            }
+        }
+    )
+    assert fetch_aas_mrts("10.3847/1538-4357/aaa001", tmp_path, UA, session) == []
+    assert [url for _, url, _ in session.calls] == [crossref]  # no table requests
+    assert journal.is_cc_by({"license": [{"URL": CC_BY}]})
+    nc = "https://creativecommons.org/licenses/by-nc/4.0/"
+    assert not journal.is_cc_by({"license": [{"URL": nc}]})
