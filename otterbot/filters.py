@@ -99,6 +99,8 @@ _PREFIXES = (
     "gaia",
     "asassn",
     "asas-sn",
+    "jwst",
+    "hst",
 )
 
 
@@ -126,6 +128,16 @@ def normalize_band(name: str, instrument: str | None = None) -> str | None:
         return s
     if s.upper() in ("U", "B", "V", "R", "I", "J", "H", "K") and len(s) == 1:
         return s.upper()
+    return _otter_key(s)
+
+
+def _otter_key(s: str) -> str | None:
+    """A band OTTER's own filter table knows (e.g. JWST F150W), as OTTER names it"""
+    from otter.util import FILTER_MAP_WAVE
+
+    for key in (s, s.upper()):
+        if key in FILTER_MAP_WAVE and key not in _NOT_OTTER:
+            return key
     return None
 
 

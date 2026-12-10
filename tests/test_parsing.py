@@ -114,6 +114,10 @@ def test_normalize_band():
     assert normalize_band("uvw1") == "UVW1"
     assert normalize_band("b", "Swift/UVOT") == "B_UVOT"
     assert normalize_band("nonsense") is None
+    # bands OTTER's own filter table knows, such as JWST NIRCam
+    assert normalize_band("F150W") == "F150W"
+    assert normalize_band("JWST f444w") == "F444W"
+    assert normalize_band("W1") == "W1"  # still WISE, not OTTER's UVOT W1
 
 
 def test_heuristic_plan_and_build(paper):
