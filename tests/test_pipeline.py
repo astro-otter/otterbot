@@ -123,3 +123,10 @@ def test_validate_lists_each_failing_field():
         }
     )
     assert "filter_alias.0.wave_eff" in err
+
+
+def test_user_agent_carries_the_contact_address(monkeypatch):
+    monkeypatch.delenv("OTTERBOT_CONTACT_EMAIL", raising=False)
+    assert "mailto" not in Settings().user_agent
+    monkeypatch.setenv("OTTERBOT_CONTACT_EMAIL", "ops@example.org")
+    assert Settings().user_agent.endswith("; mailto:ops@example.org)")

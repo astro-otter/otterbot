@@ -70,6 +70,7 @@ All settings come from environment variables (`otterbot/config.py`):
 | `OTTERBOT_LOOKBACK_DAYS` | `8` | how far back `run` looks when `--since` is not given |
 | `OTTERBOT_EXTRACT_MODEL` / `OTTERBOT_EXTRACT_EFFORT` | `claude-opus-5-5` / `high` | model and effort for extraction plans |
 | `OTTERBOT_TRIAGE_MODEL` / `OTTERBOT_TRIAGE_EFFORT` | `claude-opus-5-5` / `low` | model and effort for triage |
+| `OTTERBOT_CONTACT_EMAIL` | | contact address added to the User-Agent (`mailto:`), so sites can reach the operator instead of blocking; also puts Crossref requests in its polite pool |
 | `OTTERBOT_MAX_RUN_TOKENS` | `5000000` | a run stops calling Claude once triage and extraction together have used this many tokens |
 
 ## Usage

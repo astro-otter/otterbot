@@ -60,4 +60,15 @@ class Settings:
     ledger_collection: str = field(
         default_factory=lambda: _env("OTTERBOT_LEDGER_COLLECTION", "otterbot_ledger")
     )
-    user_agent: str = f"otterbot/{VERSION} (+https://github.com/astro-otter/otterbot)"
+    # sent to every site otterbot reads; a contact address lets operators reach
+    # us instead of blocking, and puts Crossref requests in its "polite" pool
+    user_agent: str = field(
+        default_factory=lambda: _user_agent(_env("OTTERBOT_CONTACT_EMAIL"))
+    )
+
+
+def _user_agent(contact: str | None) -> str:
+    about = "+https://github.com/astro-otter/otterbot"
+    if contact:
+        about += f"; mailto:{contact}"
+    return f"otterbot/{VERSION} ({about})"
