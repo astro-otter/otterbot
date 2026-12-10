@@ -37,7 +37,7 @@ ADS ─▶ ledger ─▶ triage ─▶ arXiv source ─▶ tables ─▶ plan �
 | tables | `latex.py`, `datafiles.py` | Inlines `\input` files, expands simple macros, and parses `deluxetable`/`tabular` into tables `T1, T2, ...`. AAS byte-by-byte (MRT) files and CSVs with a header row become `M1, M2, ...`; MRT notes become part of the citable text. |
 | plan | `extract.py`, `skills/otter-extract/SKILL.md` | Claude describes *how* to read each table: which column holds the date, band, value, error and units, and which object. It also answers the correction questions (`corr_av`, `corr_host`, ...), the coordinates, redshift, classification and discovery date, each with a verbatim quote. It never types numbers: code copies them from the tables. Without a model, `heuristic.py` plans tables from header keywords. |
 | quote check | `verify.py` | Every quote must appear in the paper text. A claim whose quote is not found is reset to unknown, and the model's line reference is replaced with the real `file:line`. |
-| build | `build.py`, `resolve.py` | Builds one OTTER document per object, with provenance on every entry, and validates it against `OtterSchema`. Names are resolved in OTTER first (so the vetter knows a merge is coming), then in TNS, by TNS name or survey name. |
+| build | `build.py`, `resolve.py`, `filters.py`, `svo.py` | Builds one OTTER document per object, with provenance on every entry, and validates it against `OtterSchema`. Names are resolved in OTTER first (so the vetter knows a merge is coming), then in TNS, by TNS name or survey name. Band names are matched to otterbot's and OTTER's filter tables; a band neither knows (e.g. HST F160W) gets its pivot wavelength from the [SVO Filter Profile Service](https://svo2.cab.inta-csic.es/theory/fps/), one listing per telescope per run, with the instrument taken from the table or the paper text when a name is shared (HST F160W is on WFC3 and NICMOS). The vetter is told which SVO filter was used. |
 | upload | `upload.py` | `Otter.upload(doc, collection="vetting")` as the vetting user. Refuses to run as root. |
 
 Statuses in the ledger: `candidate`, `rejected_triage`, `no_machine_data`,
@@ -141,8 +141,8 @@ containers.
    ```
 
 The job connects to otterdb as the vetting user and needs outbound access to
-api.adsabs.harvard.edu, export.arxiv.org, zenodo.org, www.wis-tns.org and
-api.anthropic.com. Only one run happens at a time (`concurrencyPolicy: Forbid`).
+api.adsabs.harvard.edu, export.arxiv.org, zenodo.org, www.wis-tns.org,
+svo2.cab.inta-csic.es and api.anthropic.com. Only one run happens at a time (`concurrencyPolicy: Forbid`).
 
 ## Development
 

@@ -88,7 +88,7 @@ def _process_source(paper, src, resolve, extract_model, triage_model) -> PaperRe
 
     plan, warnings, quotes = make_plan(tex, paper.title, paper.bibcode, extract_model)
     docs, report = build_documents(
-        tex.tables, plan, paper.bibcode, resolve, paper.first_author
+        tex.tables, plan, paper.bibcode, resolve, paper.first_author, tex.text
     )
     warnings += report.needs_human
     if not docs:

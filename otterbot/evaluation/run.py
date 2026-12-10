@@ -90,7 +90,7 @@ def run_eval(
         try:
             plan, warnings, quotes = make_plan(tex, p.title, p.bibcode, extract_model)
             docs, report = build_documents(
-                tex.tables, plan, p.bibcode, resolve, p.first_author
+                tex.tables, plan, p.bibcode, resolve, p.first_author, tex.text
             )
         except Exception as e:
             log.exception("%s: extraction failed", cid)

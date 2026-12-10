@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 import astropy.units as u
 from astropy.coordinates import SkyCoord
 
+from . import svo
 from .config import VERSION
 from .filters import band_wavelength_nm, normalize_band, radio_filter_key
 from .latex import Table
@@ -64,6 +65,7 @@ class BuildReport:
     rows_built: int = 0
     rows_skipped: dict = field(default_factory=lambda: defaultdict(int))
     needs_human: list = field(default_factory=list)
+    notes: set = field(default_factory=set)  # for the vetter, not problems
     tables_used: list = field(default_factory=list)
 
 
@@ -139,8 +141,20 @@ def mag_system(spec: dict) -> tuple[str | None, str | None, str | None]:
     )
 
 
-def _filter_for(spec: dict, row: list[str], instrument: str | None):
-    """(filter_key, filter_alias dict) or (None, reason)"""
+def _filter_for(
+    spec: dict,
+    row: list[str],
+    instrument: str | None,
+    telescope: str | None = None,
+    context: str = "",
+    notes: set | None = None,
+):
+    """
+    (filter_key, filter_alias dict) or (None, reason). A band neither otterbot
+    nor OTTER knows is looked up in the SVO Filter Profile Service under the
+    telescope, using the instrument and the paper text (context) to choose
+    between instruments; notes collects what the vetter should check.
+    """
     if spec["obs_type"] == "radio":
         f = spec.get("frequency_ghz")
         if spec.get("frequency_column") is not None:
@@ -181,11 +195,26 @@ def _filter_for(spec: dict, row: list[str], instrument: str | None):
     name = spec.get("filter")
     if spec.get("filter_column") is not None:
         name = _cell(row, spec["filter_column"])
+    tel_hint = telescope
     if name and "/" in name:
         # "Swift/UVW1", "LCO/g": the telescope then the band
         tel, name = (x.strip() for x in name.rsplit("/", 1))
         instrument = " ".join(x for x in (instrument, tel) if x)
+        tel_hint = tel.split("/")[0]
     band = normalize_band(name, instrument) if name else None
+    if band is None and name and re.fullmatch(r"[A-Za-z0-9_.-]+", name) and tel_hint:
+        found = svo.lookup(name, tel_hint, f"{instrument or ''}\n{context}")
+        if isinstance(found, str):
+            return None, found
+        wave, how = found
+        if notes is not None:
+            notes.add(f"band {name} ({tel_hint}): {how}, {wave:.1f} nm")
+        return name, {
+            "filter_key": name,
+            "filter_name": name,
+            "wave_eff": wave,
+            "wave_units": "nm",
+        }
     if band is None:
         return None, f"unknown band {name!r}"
     return band, {
@@ -247,8 +276,9 @@ def table_rows(
     report: BuildReport,
     default_obj: str | None,
     discovery_mjd=None,
+    context: str = "",
 ):
-    """Yield Row objects for one table plan"""
+    """Yield Row objects for one table plan; context is the paper text"""
     id_cols = (
         [
             tp.get("date_column"),
@@ -298,7 +328,7 @@ def table_rows(
                     m.err = abs(e.value)
             # the telescope helps name a band: Swift "W1" is UVW1, not WISE W1
             hint = " ".join(x for x in (inst, tel) if x) or None
-            key, alias = _filter_for(spec, row, hint)
+            key, alias = _filter_for(spec, row, hint, tel, context, report.notes)
             if key is None:
                 report.rows_skipped[alias] += 1
                 continue
@@ -514,10 +544,11 @@ def build_documents(
     bibcode: str,
     resolve,
     first_author: str | None = None,
+    text: str = "",
 ) -> tuple[list[dict], BuildReport]:
     """
     resolve(name) -> dict(default_name, aliases, ra_deg, dec_deg, reference,
-    in_otter) or None.
+    in_otter) or None. text is the paper text, used to name instruments.
     """
     report = BuildReport()
     tables = {t.id: t for t in paper_tables}
@@ -544,7 +575,7 @@ def build_documents(
         if not tp.get("use") or tp["table_id"] not in tables:
             continue
         t = tables[tp["table_id"]]
-        rows = list(table_rows(t, tp, report, default_obj, discovery_mjd))
+        rows = list(table_rows(t, tp, report, default_obj, discovery_mjd, text))
         report.tables_used.append(t.id)
         by_obj = defaultdict(list)
         for r in rows:
@@ -571,6 +602,7 @@ def build_documents(
     report.needs_human += [
         f"{n} rows skipped: {why}" for why, n in sorted(report.rows_skipped.items())
     ]
+    report.needs_human += sorted(report.notes)
     return docs, report
 
 
