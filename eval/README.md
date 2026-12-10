@@ -77,6 +77,11 @@ python -m otterbot.evaluation.score --pred <run> --json report.json
   VLASS at 3 GHz, so about 50 correct predictions at 887.5 MHz go unmatched.
 - `2020ApJ.903..116A`: gold rounds MJDs to whole days (57152 for "2015 May
   10.53"), so dates within the 0.5 d match window score as not exact.
+- `2024ApJ.973..104D`: gold coordinates come from a table column rounded to
+  0.01° (about 36″), so positions taken from the J2000 designations (about 0.1″)
+  are 9–17″ away and score as wrong.
+- `2019MNRAS.488.4816W`: the paper's UVOT table is "host unsubtracted"; gold
+  stores host-subtracted fluxes the curator derived, so `corr_host` disagrees.
 - Gold sets every `corr_*` flag of radio photometry to False by convention. The
   extractor answers only what a paper states, so radio flags lower its coverage
   without being wrong.
@@ -109,3 +114,22 @@ unknown, because those come only from text that has been read. Overall row
 recall is dominated by `2021ApJ...908....4V`, which has 24,413 gold rows that
 are not in the arXiv source as tables, and by other papers whose data are only
 in VizieR or at the journal.
+
+## Cases whose gold data is mostly outside the arXiv source
+
+otterbot reads only the arXiv source, so these cases measure data availability,
+not extraction quality. In the first full Claude run, the plan correctly found
+no usable table, or only a sample of one:
+
+- online-only machine-readable tables: `2022ApJ.933..176S`,
+  `2025ApJ.985L..48Y`, `2025ApJ.992L..18S`
+- no photometry tables in the paper: `2022ApJ.930L...4W`, `2024ApJ.964L..22H`,
+  `2024ApJ.977..258N`, `2025ApJ.985..175S` (X-ray only as luminosities),
+  `2025MNRAS.540..871C`
+- data in headerless files or elsewhere: `2021ApJ...908....4V` (24,413 gold
+  rows), `2019MNRAS.490.2799D`, `2021MNRAS.500.1673H`
+- a single epoch dated only by rest-frame phase: `2020MNRAS.497.1925G`
+- partly: `2024ApJ.966..160G` (Swift data not in the tables)
+
+Report recall on the remaining cases separately; the overall row recall is
+dominated by `2021ApJ...908....4V`.
