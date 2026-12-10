@@ -105,8 +105,9 @@ def paper(tmp_path):
 
 def test_system_prompt_and_message(paper):
     assert system_prompt().startswith("# Extracting photometry for OTTER")
-    msg, truncated = user_message("T", "2099ApJ...1....1X", paper.text, paper.tables)
-    assert "<tables>" in msg and "T1" in msg and not truncated
+    msg, omitted = user_message("T", "2099ApJ...1....1X", paper)
+    assert "<tables>" in msg and "T1" in msg and not omitted
+    assert '<section kind="tables"' in msg
 
 
 def test_textindex_finds_quotes_with_locations(paper):
@@ -442,3 +443,66 @@ def test_tns_network_error_leaves_name_unresolved():
 
     tns = TNS(bot_id="1", bot_name="b", api_key="k", session=SimpleNamespace(post=post))
     assert tns.resolve("AT 2099abc") is None
+
+
+def test_ordered_text_priority_and_budget():
+    from otterbot.extract import ordered_text
+    from otterbot.latex import Paper, Section
+
+    def sec(kind, title, n, lines=3):
+        text = "\n".join(f"ms.tex:{n}{i}: {title} line {i}" for i in range(lines))
+        return Section(title, kind, text, n)
+
+    sections = [
+        sec("front", "", 1),
+        sec("intro", "Introduction", 2),
+        sec("methods", "Observations", 3),
+        sec("results", "Results", 4),
+        sec("conclusions", "Conclusions", 5),
+        sec("discussion", "Discussion", 6),
+        sec("appendix", "Log", 7),
+        sec("references", "", 8),
+        sec("tables", "", 0),
+    ]
+    paper = Paper(text="", sections=sections)
+    text, omitted = ordered_text(paper)
+    kinds = [
+        line.split('"')[1] for line in text.splitlines() if line.startswith("<section")
+    ]
+    assert kinds == [
+        "tables",
+        "methods",
+        "appendix",
+        "results",
+        "discussion",
+        "conclusions",
+        "front",
+        "intro",
+        "references",
+    ]
+    assert not omitted
+
+    # room for the tables and methods blocks and part of the appendix
+    first_two = text.split("</section>")[:2]
+    budget = sum(len(b) for b in first_two) + len("</section>") * 2 + 80
+    text, omitted = ordered_text(paper, budget)
+    assert len(text) <= budget
+    assert "Observations line 2" in text and "Introduction" not in text
+    assert "Log line 0" in text and "Log line 2" not in text
+    assert omitted == [
+        "the rest of Log",
+        "Results",
+        "Discussion",
+        "Conclusions",
+        "front matter",
+        "Introduction",
+        "references",
+    ]
+
+
+def test_ordered_text_without_sections():
+    from otterbot.extract import ordered_text
+    from otterbot.latex import Paper
+
+    text, omitted = ordered_text(Paper(text="a.txt:1: note"))
+    assert "a.txt:1: note" in text and not omitted

@@ -32,6 +32,7 @@ class PaperResult:
     warnings: list = field(default_factory=list)
     quotes: dict | None = None
     rows: int = 0
+    text_chars: int = 0  # length of the paper text, before any was left out
 
 
 def in_scope(t: dict) -> bool:
@@ -86,6 +87,7 @@ def _process_source(paper, src, resolve, extract_model, triage_model) -> PaperRe
             "no_machine_data", triage=t, warnings=["no tables in source"]
         )
 
+    chars = len(tex.text)
     plan, warnings, quotes = make_plan(tex, paper.title, paper.bibcode, extract_model)
     docs, report = build_documents(
         tex.tables, plan, paper.bibcode, resolve, paper.first_author, tex.text
@@ -95,7 +97,7 @@ def _process_source(paper, src, resolve, extract_model, triage_model) -> PaperRe
         # a document with only a name and position is not worth vetting; the
         # warnings say why no rows were built
         status = "no_machine_data" if not report.tables_used else "needs_human"
-        return PaperResult(status, t, [], warnings, quotes)
+        return PaperResult(status, t, [], warnings, quotes, text_chars=chars)
 
     valid = []
     for d in docs:
@@ -105,7 +107,7 @@ def _process_source(paper, src, resolve, extract_model, triage_model) -> PaperRe
         else:
             valid.append(d)
     status = "extracted" if valid else "needs_human"
-    return PaperResult(status, t, valid, warnings, quotes, report.rows_built)
+    return PaperResult(status, t, valid, warnings, quotes, report.rows_built, chars)
 
 
 def write_docs(out_dir: Path, docs: list[dict], quotes: dict | None = None):
@@ -179,6 +181,7 @@ def run(
             quotes=res.quotes,
             n_documents=len(res.docs),
             n_rows=res.rows,
+            text_chars=res.text_chars,
             vetting_keys=uploaded,
             extractor="model" if extract_model else "heuristic",
         )

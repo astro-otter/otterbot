@@ -297,3 +297,69 @@ def test_find_abstract_aastex_and_aanda():
     aanda = "\\abstract\n {}\n {Aims here.}\n {Methods {nested}.}\n\\keywords{x}"
     assert find_abstract(aanda, {}) == "Aims here. Methods nested."
     assert find_abstract("no abstract here", {}) == ""
+
+
+SECTIONED_TEX = r"""
+\documentclass{aastex631}
+\begin{document}
+\title{AT 2099abc}
+\begin{abstract}
+We present radio data.
+\end{abstract}
+\section{Introduction} \label{sec:intro}
+Transients are interesting.
+\section{Observations and Data Reduction}
+We observed with the VLA.
+\subsection{Radio}
+Fluxes are in mJy.
+\begin{deluxetable}{lc}
+\tablecaption{Radio fluxes}
+\tablehead{\colhead{MJD} & \colhead{F}}
+\startdata
+60000 & 1.0 \\
+\enddata
+\end{deluxetable}
+\section{Results}
+It is bright.
+\section{Light curve analysis}
+It fades.
+\section{Discussion}
+It is a TDE.
+\section{Conclusions}
+We are done.
+\begin{thebibliography}{}
+\bibitem{a} Author A. 2020, ApJ, 1, 1
+\end{thebibliography}
+\appendix
+\section{Observing log}
+Weather was fine.
+\end{document}
+"""
+
+
+def test_sections_kinds_and_tables(tmp_path):
+    (tmp_path / "ms.tex").write_text(SECTIONED_TEX)
+    paper = read_paper(tmp_path)
+    got = [(s.kind, s.title) for s in paper.sections]
+    assert got == [
+        ("tables", ""),
+        ("front", ""),
+        ("intro", "Introduction"),
+        ("methods", "Observations and Data Reduction"),
+        ("results", "Results"),
+        ("analysis", "Light curve analysis"),
+        ("discussion", "Discussion"),
+        ("conclusions", "Conclusions"),
+        ("references", ""),
+        ("appendix", "Observing log"),
+    ]
+    by_kind = {s.kind: s for s in paper.sections}
+    # the table is moved out of the methods section, which keeps its subsection
+    assert "Radio fluxes" in by_kind["tables"].text
+    assert "Radio fluxes" not in by_kind["methods"].text
+    assert "ms.tex:13: Fluxes are in mJy." in by_kind["methods"].text
+    assert "Author A." in by_kind["references"].text
+    # every section line is a line of the full text, which keeps document order
+    for s in paper.sections:
+        for line in s.text.splitlines():
+            assert line in paper.text.splitlines()
