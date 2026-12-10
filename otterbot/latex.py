@@ -60,12 +60,42 @@ class Table:
         return "\n".join(lines)
 
 
+# The order sections are given to the extraction agent in, best first; every
+# other kind (front, intro, results, discussion, conclusions, references, other)
+# comes after these, in document order.
+SECTION_PRIORITY = {"tables": 1, "methods": 2, "appendix": 3}
+
+
+@dataclass
+class Section:
+    title: str  # the heading as written ("" before the first heading)
+    kind: str  # tables, methods, appendix, front, intro, results, ...
+    text: str  # '<file>:<line>: text' lines, as in Paper.text
+    number: int  # position in the document
+
+    @property
+    def priority(self) -> int:
+        return SECTION_PRIORITY.get(self.kind, len(SECTION_PRIORITY) + 1)
+
+    @property
+    def name(self) -> str:
+        return self.title or _KIND_NAMES.get(self.kind, self.kind)
+
+
+_KIND_NAMES = {
+    "front": "front matter",
+    "tables": "LaTeX tables",
+    "references": "references",
+}
+
+
 @dataclass
 class Paper:
     text: str  # cleaned body text, one source line per line
     tables: list[Table] = field(default_factory=list)
     main_file: str = ""
     abstract: str = ""  # from the source, so triage needs no ADS abstract
+    sections: list[Section] = field(default_factory=list)  # the text, split up
 
 
 # ---------------------------------------------------------------------------
@@ -523,9 +553,9 @@ def parse_tables(lines: list[tuple[str, int, str]], macros: dict) -> list[Table]
     return tables
 
 
-def body_text(lines: list[tuple[str, int, str]], macros: dict) -> str:
-    """The paper text, cleaned, as '<file>:<line>: text' lines (blank lines dropped)"""
-    out, in_doc = [], False
+def _document_lines(lines: list[tuple[str, int, str]]):
+    """The (file, line, raw text) lines of the document body, with preamble titles"""
+    in_doc = False
     have_begin = any("\\begin{document}" in t for _, _, t in lines)
     for f, i, t in lines:
         if "\\begin{document}" in t:
@@ -538,10 +568,98 @@ def body_text(lines: list[tuple[str, int, str]], macros: dict) -> str:
             # normally, but keep preamble titles too)
             if "\\title" not in t:
                 continue
+        yield f, i, t
+
+
+def body_text(lines: list[tuple[str, int, str]], macros: dict) -> str:
+    """The paper text, cleaned, as '<file>:<line>: text' lines (blank lines dropped)"""
+    out = []
+    for f, i, t in _document_lines(lines):
         c = clean(expand_macros(t, macros))
         if c:
             out.append(f"{f}:{i}: {c}")
     return "\n".join(out)
+
+
+_SECTION = re.compile(r"\\section\*?\s*(?:\[[^\]]*\])?\s*\{")
+_APPENDIX = re.compile(r"\\appendix(?![a-zA-Z])|\\begin\{appendix\}")
+_BIBLIOGRAPHY = re.compile(r"\\begin\{thebibliography\}")
+_TABLE_END = re.compile(
+    r"\\end\{(deluxetable\*?|table\*?|longtable\*?|sidewaystable\*?)\}"
+)
+# heading -> kind, first match wins
+_HEADING_KINDS = [
+    ("references", re.compile(r"^(references|bibliography)$", re.I)),
+    ("intro", re.compile(r"introduc", re.I)),
+    (
+        "methods",
+        re.compile(
+            r"observ|\bdata\b|reduction|method|photometr|follow.?up|instrument|"
+            r"monitoring|campaign|imaging",
+            re.I,
+        ),
+    ),
+    ("results", re.compile(r"result", re.I)),
+    ("discussion", re.compile(r"discuss", re.I)),
+    ("conclusions", re.compile(r"conclu|summary", re.I)),
+]
+
+
+def heading_kind(title: str) -> str:
+    for kind, rx in _HEADING_KINDS:
+        if rx.search(title):
+            return kind
+    return "other"
+
+
+def split_sections(lines: list[tuple[str, int, str]], macros: dict) -> list[Section]:
+    """
+    The body text cut at each \\section, with each part's kind from its heading.
+    Table environments are taken out of the section they sit in and gathered into
+    one "tables" section; everything after \\appendix is "appendix", and the
+    bibliography is "references".
+    """
+    parts: list[list] = [["", "front", []]]  # title, kind, text lines
+    tables: list[str] = []
+    in_appendix = False
+    table_env = None  # the table environment we are inside, if any
+
+    for f, i, t in _document_lines(lines):
+        c = clean(expand_macros(t, macros))
+        line = f"{f}:{i}: {c}" if c else None
+        if table_env is None and (m := _ENV.search(t)):
+            table_env = m.group(1)
+        if table_env is not None:
+            if line:
+                tables.append(line)
+            end = _TABLE_END.search(t)
+            if end and end.group(1) == table_env:
+                table_env = None
+            continue
+        if _APPENDIX.search(t):
+            in_appendix = True
+        if m := _SECTION.search(t):
+            got = _braced(t, m.end() - 1)
+            title = clean(expand_macros(got[0] if got else t[m.end() :], macros))
+            kind = "appendix" if in_appendix else heading_kind(title)
+            if kind == "references":
+                in_appendix = False
+            parts.append([title, kind, []])
+        elif _BIBLIOGRAPHY.search(t):
+            in_appendix = False
+            parts.append(["", "references", []])
+        elif in_appendix and parts[-1][1] != "appendix":
+            parts.append(["", "appendix", []])  # \\appendix before any heading
+        if line:
+            parts[-1][2].append(line)
+
+    sections = []
+    if tables:
+        sections.append(Section("", "tables", "\n".join(tables), 0))
+    for title, kind, text in parts:
+        if text:
+            sections.append(Section(title, kind, "\n".join(text), len(sections) + 1))
+    return sections
 
 
 def find_abstract(src: str, macros: dict) -> str:
@@ -573,12 +691,22 @@ def read_paper(src_dir: Path) -> Paper | None:
     if main is None:
         if not data_tables:
             return None
-        return Paper(text="\n".join(data_text), tables=data_tables)
+        text = "\n".join(data_text)
+        return Paper(text=text, tables=data_tables, sections=_notes(text, 1))
     lines = assemble(main, src_dir)
     macros = find_macros("\n".join(t for _, _, t in lines))
+    sections = split_sections(lines, macros)
     return Paper(
         text="\n".join([body_text(lines, macros), *data_text]),
         tables=parse_tables(lines, macros) + data_tables,
         main_file=main.relative_to(src_dir).as_posix(),
         abstract=find_abstract("\n".join(t for _, _, t in lines), macros),
+        sections=sections + _notes("\n".join(data_text), len(sections) + 1),
     )
+
+
+def _notes(text: str, number: int) -> list[Section]:
+    """Title and note lines of machine-readable tables, which describe tables"""
+    if not text:
+        return []
+    return [Section("machine-readable table notes", "tables", text, number)]
