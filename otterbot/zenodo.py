@@ -13,12 +13,11 @@ import io
 import json
 import logging
 import re
+import time
 import zipfile
 from pathlib import Path, PurePosixPath
 
 import requests
-
-from .journal import _polite
 
 log = logging.getLogger("otterbot.zenodo")
 
@@ -27,6 +26,19 @@ FILE = "https://zenodo.org/records/{id}/files/{key}?download=1"
 TABULAR = {".csv", ".txt", ".dat", ".mrt", ".tsv", ".ecsv"}
 MAX_FILE = 20 * 1024 * 1024
 MAX_ZIP = 50 * 1024 * 1024
+MIN_INTERVAL = 10.0  # zenodo.org/robots.txt sets Crawl-delay: 10
+
+_last = 0.0
+
+
+def _polite(session, method: str, url: str, user_agent: str):
+    """One request at a time, at most one every MIN_INTERVAL seconds"""
+    global _last
+    wait = _last + MIN_INTERVAL - time.monotonic()
+    if wait > 0:
+        time.sleep(wait)
+    _last = time.monotonic()
+    return session.request(method, url, headers={"User-Agent": user_agent}, timeout=60)
 
 
 def record_ids(urls: list[str]) -> list[str]:

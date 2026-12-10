@@ -117,11 +117,9 @@ in VizieR or at the journal.
 
 ## Cases whose gold data otterbot cannot reach
 
-otterbot reads the arXiv source, AAS journal machine-readable tables and Zenodo
-tables, so these cases measure data availability, not extraction quality. (The
-online-only AAS tables of `2022ApJ.933..176S`, `2025ApJ.985L..48Y` and
-`2025ApJ.992L..18S` are now fetched from the journal.) In the first full Claude run, the plan correctly found
-no usable table, or only a sample of one:
+otterbot reads the arXiv source and Zenodo tables, so these cases measure data
+availability, not extraction quality. In the first full Claude run, the plan
+correctly found no usable table, or only a sample of one:
 
 - no photometry tables in the paper: `2022ApJ.930L...4W`, `2024ApJ.964L..22H`,
   `2024ApJ.977..258N`, `2025ApJ.985..175S` (X-ray only as luminosities),
@@ -130,6 +128,9 @@ no usable table, or only a sample of one:
   rows), `2019MNRAS.490.2799D`, `2021MNRAS.500.1673H`
 - a single epoch dated only by rest-frame phase: `2020MNRAS.497.1925G`
 - partly: `2024ApJ.966..160G` (Swift data not in the tables)
+- online-only AAS machine-readable tables: `2022ApJ.933..176S`,
+  `2025ApJ.985L..48Y`, `2025ApJ.992L..18S`. Fetching them waits on permission
+  from IOP Publishing (branch `aas-journal-tables`).
 
 Report recall on the remaining cases separately; the overall row recall is
 dominated by `2021ApJ...908....4V`.

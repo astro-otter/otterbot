@@ -2,7 +2,6 @@
 Collect everything otterbot reads for one paper into its source directory:
 
   work/sources/<arXiv id>/          the arXiv e-print (LaTeX, ancillary files)
-  work/sources/<arXiv id>/journal/  AAS machine-readable tables
   work/sources/<arXiv id>/zenodo/   tabular files from linked Zenodo records
 
 read_paper() then finds the extra tables like any other data file. A failure to
@@ -15,7 +14,6 @@ import logging
 from pathlib import Path
 
 from .arxiv import fetch_source
-from .journal import fetch_aas_mrts
 from .zenodo import fetch_zenodo, record_ids
 
 log = logging.getLogger("otterbot.fetch")
@@ -28,12 +26,6 @@ def fetch_paper(paper, work_dir: Path, user_agent: str) -> tuple[Path, list[str]
     warnings = []
     if marker.exists():
         return src, warnings
-    try:
-        got = fetch_aas_mrts(paper.doi, src / "journal", user_agent)
-        if got:
-            log.info("%s: %d journal MRT(s)", paper.arxiv_id, len(got))
-    except Exception as e:  # network trouble must not lose the paper
-        warnings.append(f"journal MRTs not fetched: {type(e).__name__}: {e}")
     for rid in record_ids(paper.data_links):
         try:
             got = fetch_zenodo(rid, src / "zenodo" / rid, user_agent)
