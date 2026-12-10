@@ -17,6 +17,13 @@ HST = (
 @pytest.fixture(autouse=True)
 def fake_svo(monkeypatch):
     monkeypatch.setattr(svo, "facility_filters", lambda f: HST if f == "HST" else ())
+    monkeypatch.setattr(svo, "facilities", lambda: ("HST", "JWST", "Swift"))
+
+
+def test_facility_named_in_a_telescope_description():
+    assert svo.facility_in("Hubble WFC3/IR (PI: Troja; This work)") == "HST"
+    assert svo.facility_in("HST/WFC3") == "HST"
+    assert svo.facility_in("Keck") is None
 
 
 def test_instrument_named_in_the_paper_settles_an_ambiguous_band():

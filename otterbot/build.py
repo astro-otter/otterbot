@@ -200,7 +200,7 @@ def _filter_for(
         # "Swift/UVW1", "LCO/g": the telescope then the band
         tel, name = (x.strip() for x in name.rsplit("/", 1))
         instrument = " ".join(x for x in (instrument, tel) if x)
-        tel_hint = tel.split("/")[0]
+        tel_hint = tel
     band = normalize_band(name, instrument) if name else None
     if band is None and name and re.fullmatch(r"[A-Za-z0-9_.-]+", name) and tel_hint:
         found = svo.lookup(name, tel_hint, f"{instrument or ''}\n{context}")
@@ -208,7 +208,7 @@ def _filter_for(
             return None, found
         wave, how = found
         if notes is not None:
-            notes.add(f"band {name} ({tel_hint}): {how}, {wave:.1f} nm")
+            notes.add(f"band {name}: {how}, {wave:.1f} nm")
         return name, {
             "filter_key": name,
             "filter_name": name,
