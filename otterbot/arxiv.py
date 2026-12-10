@@ -16,15 +16,19 @@ from pathlib import Path
 
 import requests
 
-EPRINT = "https://arxiv.org/e-print/{}"
+# arXiv asks programmatic clients to use export.arxiv.org, not the main site
+# (whose robots.txt disallows /e-print): https://info.arxiv.org/help/bulk_data.html
+EPRINT = "https://export.arxiv.org/e-print/{}"
+# arxiv.org/robots.txt sets Crawl-delay: 15; the API terms ask for >= 3 s
+MIN_INTERVAL = 15.0
 MAX_BYTES = 200 * 1024 * 1024  # unpacked size cap
 TEXT_SUFFIXES = {".tex", ".txt", ".dat", ".csv", ".mrt", ".bbl", ".sty", ".cls"}
 
 _last_request = 0.0
 
 
-def _polite_get(url: str, user_agent: str, min_interval: float = 3.0):
-    """arXiv asks automated clients for at most one request every 3 seconds"""
+def _polite_get(url: str, user_agent: str, min_interval: float = MIN_INTERVAL):
+    """One request at a time, at most one every MIN_INTERVAL seconds"""
     global _last_request
     wait = _last_request + min_interval - time.monotonic()
     if wait > 0:
