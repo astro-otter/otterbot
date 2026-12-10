@@ -11,6 +11,12 @@ numbered columns and sample rows). You return an extraction plan as JSON. You do
 not copy numbers out of the tables; code does that from your plan, so the plan
 must say exactly which column holds what.
 
+The text comes in `<section>` blocks ordered by how likely they are to describe
+the data, not in document order: the LaTeX tables in full, then the sections on
+observations, data and methods, then appendices, then the rest of the paper.
+The `file:line:` prefixes give each line's place in the paper. When a paper is
+too long, the last sections are left out and a final line names them.
+
 ## What to extract
 
 OTTER stores photometry that the paper itself presents: fluxes, flux densities,
