@@ -20,7 +20,7 @@ from pathlib import Path
 import yaml
 
 from ..ads import ADS, Paper
-from ..arxiv import fetch_source
+from ..fetch import fetch_paper
 from ..build import build_documents
 from ..config import Settings
 from ..extract import make_plan
@@ -70,9 +70,8 @@ def run_eval(
         if only and cid not in only:
             continue
         try:
-            tex = read_paper(
-                fetch_source(p.arxiv_id, settings.work_dir, settings.user_agent)
-            )
+            src, fetch_warnings = fetch_paper(p, settings.work_dir, settings.user_agent)
+            tex = read_paper(src)
         except Exception as e:
             log.warning("%s: could not read source: %s", cid, e)
             continue
@@ -104,6 +103,7 @@ def run_eval(
                 valid.append(d)
         if report is not None:
             warnings += report.needs_human
+        warnings = fetch_warnings + warnings
         write_docs(out / cid, valid, quotes)
         extra = out / cid / "extra"
         extra.mkdir(exist_ok=True)

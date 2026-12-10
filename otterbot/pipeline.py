@@ -14,7 +14,7 @@ import traceback
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .arxiv import fetch_source
+from .fetch import fetch_paper
 from .build import build_documents
 from .extract import make_plan
 from .latex import read_paper
@@ -64,7 +64,13 @@ def process_paper(
     paper, settings, resolve, extract_model=None, triage_model=None
 ) -> PaperResult:
     """Run one paper (an ads.Paper) from source download to validated documents"""
-    src = fetch_source(paper.arxiv_id, settings.work_dir, settings.user_agent)
+    src, fetch_warnings = fetch_paper(paper, settings.work_dir, settings.user_agent)
+    res = _process_source(paper, src, resolve, extract_model, triage_model)
+    res.warnings = fetch_warnings + res.warnings
+    return res
+
+
+def _process_source(paper, src, resolve, extract_model, triage_model) -> PaperResult:
     tex = read_paper(src)
     if tex is None:
         return PaperResult("no_machine_data", warnings=["no LaTeX source"])

@@ -33,7 +33,7 @@ def test_run_end_to_end(tmp_path, monkeypatch):
     src = tmp_path / "src"
     src.mkdir()
     (src / "ms.tex").write_text(TEX)
-    monkeypatch.setattr(pipeline, "fetch_source", lambda *a: src)
+    monkeypatch.setattr(pipeline, "fetch_paper", lambda *a: (src, []))
 
     papers = [
         Paper(
@@ -93,7 +93,7 @@ def test_failure_is_recorded_and_retried(tmp_path, monkeypatch):
     def boom(*a):
         raise OSError("arXiv down")
 
-    monkeypatch.setattr(pipeline, "fetch_source", boom)
+    monkeypatch.setattr(pipeline, "fetch_paper", boom)
     p = Paper("2099ApJ...900....1X", "9905.00001", "AT 2099abc", "", True)
     ledger = FileLedger(tmp_path / "ledger.json")
     pipeline.run(
