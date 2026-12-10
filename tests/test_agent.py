@@ -458,7 +458,10 @@ def test_ordered_text_priority_and_budget():
         sec("intro", "Introduction", 2),
         sec("methods", "Observations", 3),
         sec("results", "Results", 4),
-        sec("appendix", "Log", 5),
+        sec("conclusions", "Conclusions", 5),
+        sec("discussion", "Discussion", 6),
+        sec("appendix", "Log", 7),
+        sec("references", "", 8),
         sec("tables", "", 0),
     ]
     paper = Paper(text="", sections=sections)
@@ -466,7 +469,17 @@ def test_ordered_text_priority_and_budget():
     kinds = [
         line.split('"')[1] for line in text.splitlines() if line.startswith("<section")
     ]
-    assert kinds == ["tables", "methods", "appendix", "front", "intro", "results"]
+    assert kinds == [
+        "tables",
+        "methods",
+        "appendix",
+        "results",
+        "discussion",
+        "conclusions",
+        "front",
+        "intro",
+        "references",
+    ]
     assert not omitted
 
     # room for the tables and methods blocks and part of the appendix
@@ -476,7 +489,15 @@ def test_ordered_text_priority_and_budget():
     assert len(text) <= budget
     assert "Observations line 2" in text and "Introduction" not in text
     assert "Log line 0" in text and "Log line 2" not in text
-    assert omitted == ["the rest of Log", "front matter", "Introduction", "Results"]
+    assert omitted == [
+        "the rest of Log",
+        "Results",
+        "Discussion",
+        "Conclusions",
+        "front matter",
+        "Introduction",
+        "references",
+    ]
 
 
 def test_ordered_text_without_sections():

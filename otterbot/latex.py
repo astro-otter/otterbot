@@ -61,15 +61,23 @@ class Table:
 
 
 # The order sections are given to the extraction agent in, best first; every
-# other kind (front, intro, results, discussion, conclusions, references, other)
-# comes after these, in document order.
-SECTION_PRIORITY = {"tables": 1, "methods": 2, "appendix": 3}
+# other kind (front, intro, references, other) comes after these. Sections of
+# the same priority keep document order.
+SECTION_PRIORITY = {
+    "tables": 1,
+    "methods": 2,
+    "appendix": 3,
+    "results": 4,
+    "analysis": 4,
+    "discussion": 4,
+    "conclusions": 5,
+}
 
 
 @dataclass
 class Section:
     title: str  # the heading as written ("" before the first heading)
-    kind: str  # tables, methods, appendix, front, intro, results, ...
+    kind: str  # tables, methods, appendix, results, analysis, conclusions, ...
     text: str  # '<file>:<line>: text' lines, as in Paper.text
     number: int  # position in the document
 
@@ -600,6 +608,7 @@ _HEADING_KINDS = [
         ),
     ),
     ("results", re.compile(r"result", re.I)),
+    ("analysis", re.compile(r"analys", re.I)),
     ("discussion", re.compile(r"discuss", re.I)),
     ("conclusions", re.compile(r"conclu|summary", re.I)),
 ]

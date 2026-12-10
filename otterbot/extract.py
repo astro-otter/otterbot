@@ -32,8 +32,9 @@ def system_prompt() -> str:
 
 def ordered_text(paper, budget: int = MAX_TEXT_CHARS) -> tuple[str, list[str]]:
     """
-    The paper's sections, best first (LaTeX tables, methods and data, appendices,
-    then the rest in document order), as <section> blocks up to `budget`
+    The paper's sections, best first (latex.SECTION_PRIORITY: LaTeX tables,
+    methods and data, appendices, results/analysis/discussion, conclusions, then
+    the rest; document order within each), as <section> blocks up to `budget`
     characters, and the names of the sections left out. The section that crosses
     the budget is cut at a line; every section after it is left out.
     """

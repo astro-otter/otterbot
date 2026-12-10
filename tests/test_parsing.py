@@ -317,6 +317,8 @@ Fluxes are in mJy.
 \end{deluxetable}
 \section{Results}
 It is bright.
+\section{Light curve analysis}
+It fades.
 \section{Discussion}
 It is a TDE.
 \section{Conclusions}
@@ -341,6 +343,7 @@ def test_sections_kinds_and_tables(tmp_path):
         ("intro", "Introduction"),
         ("methods", "Observations and Data Reduction"),
         ("results", "Results"),
+        ("analysis", "Light curve analysis"),
         ("discussion", "Discussion"),
         ("conclusions", "Conclusions"),
         ("references", ""),
