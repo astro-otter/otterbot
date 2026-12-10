@@ -593,7 +593,10 @@ def _match_object(name: str, objects: dict) -> dict | None:
 
 def _document(obj, meta, chunks, bibcode, resolve, first_author):
     problems = []
-    names = [obj] + ((meta or {}).get("aliases") or [])
+    # the plan may name the object differently from the table ("VAST J0111..."
+    # vs "J0111..."): keep both
+    names = [obj] + [n for n in [(meta or {}).get("name")] if n and n != obj]
+    names += (meta or {}).get("aliases") or []
     resolved = None
     for n in names:
         resolved = resolve(n) if resolve else None

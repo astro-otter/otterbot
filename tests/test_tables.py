@@ -240,6 +240,8 @@ def test_survey_prefix_does_not_split_an_object(tmp_path):
     assert len(docs) == 2
     j0936 = [d for d in docs if "093634" in d["name"]["default_name"]]
     assert len(j0936) == 1 and j0936[0].get("photometry")
+    aliases = {x["value"] for x in j0936[0]["name"]["alias"]}
+    assert "VAST J093634.7-054755" in aliases  # the plan's name is kept
 
 
 @pytest.mark.parametrize(
