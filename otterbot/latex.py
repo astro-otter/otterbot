@@ -228,6 +228,13 @@ _SYMBOLS = {
 
 def clean(s: str) -> str:
     """LaTeX fragment -> plain text"""
+    # \multirow{3}*{x}, \multirow{3}{*}{x}, \multirow[t]{3}{2cm}{x} -> {x}
+    s = re.sub(
+        r"\\multirow\s*(\[[^\]]*\])?\s*\{[^{}]*\}\s*(\[[^\]]*\])?\s*(\*|\{[^{}]*\})"
+        r"\s*(\[[^\]]*\])?\s*",
+        "",
+        s,
+    )
     s = re.sub(r"\\substack\{\s*([+-][^{}\\]*)\\\\\s*([+-][^{}]*)\}", r" +\1/\2", s)
     s = s.replace("\\,", " ").replace("\\;", " ").replace("\\!", "").replace("~", " ")
     s = s.replace("\\ ", " ")
