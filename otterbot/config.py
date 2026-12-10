@@ -61,7 +61,7 @@ class Settings:
         default_factory=lambda: _env("OTTERBOT_LEDGER_COLLECTION", "otterbot_ledger")
     )
     # sent to every site otterbot reads; a contact address lets operators reach
-    # us instead of blocking
+    # us instead of blocking, and puts Crossref requests in its "polite" pool
     user_agent: str = field(
         default_factory=lambda: _user_agent(_env("OTTERBOT_CONTACT_EMAIL"))
     )
