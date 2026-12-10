@@ -158,3 +158,29 @@ def test_claude_triage_gets_the_source_abstract_not_the_ads_one(tmp_path):
     )
     pipeline._process_source(paper, src, _resolve, None, Model())
     assert "From the arXiv source." in asked[0] and "From ADS." not in asked[0]
+
+
+def test_a_paper_with_no_photometry_rows_is_not_uploaded(tmp_path, monkeypatch):
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "ms.tex").write_text(TEX)
+    # every row is skipped, but the object itself could still be built
+    real = pipeline.build_documents
+
+    def no_rows(*a, **kw):
+        docs, report = real(*a, **kw)
+        report.rows_built = 0
+        report.needs_human.append("10 rows skipped: unknown band 'F150W'")
+        return [{k: v for k, v in d.items() if k != "photometry"} for d in docs], report
+
+    monkeypatch.setattr(pipeline, "build_documents", no_rows)
+    paper = Paper(
+        bibcode="b",
+        arxiv_id="9905.00004",
+        title="Radio and optical observations of the TDE AT 2099abc",
+        abstract="We present VLA observations of the tidal disruption event.",
+        refereed=True,
+    )
+    res = pipeline._process_source(paper, src, _resolve, None, None)
+    assert res.status == "needs_human" and res.docs == []
+    assert "10 rows skipped: unknown band 'F150W'" in res.warnings

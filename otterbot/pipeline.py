@@ -91,7 +91,9 @@ def _process_source(paper, src, resolve, extract_model, triage_model) -> PaperRe
         tex.tables, plan, paper.bibcode, resolve, paper.first_author, tex.text
     )
     warnings += report.needs_human
-    if not docs:
+    if not report.rows_built:
+        # a document with only a name and position is not worth vetting; the
+        # warnings say why no rows were built
         status = "no_machine_data" if not report.tables_used else "needs_human"
         return PaperResult(status, t, [], warnings, quotes)
 

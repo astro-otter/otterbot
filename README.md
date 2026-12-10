@@ -41,7 +41,7 @@ ADS ─▶ ledger ─▶ triage ─▶ arXiv source ─▶ tables ─▶ plan �
 | upload | `upload.py` | `Otter.upload(doc, collection="vetting")` as the vetting user. Refuses to run as root. |
 
 Statuses in the ledger: `candidate`, `rejected_triage`, `no_machine_data`,
-`extracted`, `needs_human` (no valid document could be built), `uploaded`, and
+`extracted`, `needs_human` (no valid document, or no photometry rows, could be built; nothing is uploaded), `uploaded`, and
 `failed`. Warnings for the vetter (unverified quotes, unresolved names, rows
 skipped) are kept on the ledger entry.
 
