@@ -20,6 +20,7 @@ UA = "otterbot-test"
 @pytest.fixture(autouse=True)
 def no_sleep(monkeypatch):
     monkeypatch.setattr(journal, "MIN_INTERVAL", 0)
+    monkeypatch.setattr(journal, "CRAWL_DELAY", {})
 
 
 class FakeSession:
@@ -132,3 +133,16 @@ def test_fetch_zenodo_skips_software_records(tmp_path):
     session = FakeSession({"https://zenodo.org/records/7/export/json": record})
     assert fetch_zenodo("7", tmp_path, UA, session) == []
     assert len(session.calls) == 1
+
+
+def test_polite_waits_for_the_hosts_crawl_delay(monkeypatch):
+    sleeps = []
+    clock = iter([100.0, 100.0, 101.0, 101.0])
+    monkeypatch.setattr(journal, "CRAWL_DELAY", {"zenodo.org": 10.0})
+    monkeypatch.setattr(journal, "_last", {})
+    monkeypatch.setattr(journal.time, "monotonic", lambda: next(clock))
+    monkeypatch.setattr(journal.time, "sleep", sleeps.append)
+    session = FakeSession({})
+    journal._polite(session, "GET", "https://zenodo.org/records/1/export/json", UA)
+    journal._polite(session, "GET", "https://zenodo.org/records/2/export/json", UA)
+    assert sleeps == [9.0]

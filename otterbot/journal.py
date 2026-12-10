@@ -30,6 +30,8 @@ CONTENT = "https://content.cld.iop.org/journals/{issn}/{volume}/{issue}/{page}"
 MAX_TABLES = 10
 MAX_BYTES = 20 * 1024 * 1024
 MIN_INTERVAL = 1.0  # seconds between requests to one host
+# hosts whose robots.txt asks for a longer Crawl-delay
+CRAWL_DELAY = {"zenodo.org": 10.0}
 
 # DOI journal part -> (file-name code, print ISSN used in the content paths)
 AAS = {
@@ -45,7 +47,7 @@ _last = {}
 
 def _polite(session, method: str, url: str, user_agent: str, **kw):
     host = url.split("/")[2]
-    wait = _last.get(host, 0) + MIN_INTERVAL - time.monotonic()
+    wait = _last.get(host, 0) + CRAWL_DELAY.get(host, MIN_INTERVAL) - time.monotonic()
     if wait > 0:
         time.sleep(wait)
     _last[host] = time.monotonic()
