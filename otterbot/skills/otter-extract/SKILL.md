@@ -25,9 +25,10 @@ new in this paper**. Set `use: false`, with a reason, for:
   rows, set `reference_column` to the column naming each row's source; rows
   citing other papers are dropped.
 - a copy of another table. Tables with ids `M1`, `M2`, ... come from
-  machine-readable files shipped with the paper (AAS byte-by-byte or CSV); their
-  column labels carry units and descriptions, and their `notes` are part of the
-  text you can quote. When a LaTeX table (`T#`) shows only a sample of a
+  machine-readable files: shipped in the arXiv source, published by the journal
+  with the article (`downloaded from:` an iop.org address), or deposited on
+  Zenodo. Their column labels carry units and descriptions, and their `notes`
+  are part of the text you can quote. When a LaTeX table (`T#`) shows only a sample of a
   machine-readable one ("published in its entirety in machine-readable form"),
   use the `M` table and set `use: false` on the `T` table. Use exactly one
   table for any given set of measurements.

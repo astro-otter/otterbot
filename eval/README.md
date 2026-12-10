@@ -115,14 +115,14 @@ recall is dominated by `2021ApJ...908....4V`, which has 24,413 gold rows that
 are not in the arXiv source as tables, and by other papers whose data are only
 in VizieR or at the journal.
 
-## Cases whose gold data is mostly outside the arXiv source
+## Cases whose gold data otterbot cannot reach
 
-otterbot reads only the arXiv source, so these cases measure data availability,
-not extraction quality. In the first full Claude run, the plan correctly found
+otterbot reads the arXiv source, AAS journal machine-readable tables and Zenodo
+tables, so these cases measure data availability, not extraction quality. (The
+online-only AAS tables of `2022ApJ.933..176S`, `2025ApJ.985L..48Y` and
+`2025ApJ.992L..18S` are now fetched from the journal.) In the first full Claude run, the plan correctly found
 no usable table, or only a sample of one:
 
-- online-only machine-readable tables: `2022ApJ.933..176S`,
-  `2025ApJ.985L..48Y`, `2025ApJ.992L..18S`
 - no photometry tables in the paper: `2022ApJ.930L...4W`, `2024ApJ.964L..22H`,
   `2024ApJ.977..258N`, `2025ApJ.985..175S` (X-ray only as luminosities),
   `2025MNRAS.540..871C`
