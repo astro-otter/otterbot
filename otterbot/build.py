@@ -24,7 +24,12 @@ from .plan import FLAG_KEYS
 from .values import is_missing, parse_date, parse_measurement
 
 EXTRACTOR = f"otterbot {VERSION}"
-_THIS_WORK = re.compile(r"^(this (work|paper|study)|tw|present work|new)$", re.I)
+# a source cell naming this paper: "This work", "ATLAS (this work)",
+# "re-reduced in this work", or a bare "TW" / "new"
+_THIS_WORK = re.compile(
+    r"\bthis (work|paper|study)\b|\bpresent (work|paper|study)\b|^\s*(tw|new)\s*$",
+    re.I,
+)
 # conventional magnitude systems, used only when a paper does not say
 _DEFAULT_SYSTEM = {
     **dict.fromkeys(["U", "B", "V", "R", "I", "J", "H", "K", "Ks", "Y"], "Vega"),
@@ -82,6 +87,23 @@ def _carry(rows: list[list[str]], cols: list[int | None]) -> list[list[str]]:
                 r[j] = last[j]
         out.append(r)
     return out
+
+
+_LOG_UNIT = re.compile(r"^\s*(dex|log)\s*\((.*)\)\s*$", re.I)
+
+
+def _linear(m, spec: dict):
+    """Values given as log10 (unit 'dex(erg / (s cm2))'): (linear spec, value, err)"""
+    lm = _LOG_UNIT.match(spec.get("unit") or "")
+    if not lm:
+        return spec, m.value, m.err
+    value = 10.0**m.value
+    eu = m.err_upper if m.err_upper is not None else m.err
+    el = m.err_lower if m.err_lower is not None else m.err
+    err = None
+    if eu is not None and el is not None:
+        err = (10.0 ** (m.value + eu) - 10.0 ** (m.value - el)) / 2
+    return {**spec, "unit": lm.group(2)}, value, err
 
 
 def _unit(spec: dict) -> tuple[str, float, str | None]:
@@ -159,6 +181,10 @@ def _filter_for(spec: dict, row: list[str], instrument: str | None):
     name = spec.get("filter")
     if spec.get("filter_column") is not None:
         name = _cell(row, spec["filter_column"])
+    if name and "/" in name:
+        # "Swift/UVW1", "LCO/g": the telescope then the band
+        tel, name = (x.strip() for x in name.rsplit("/", 1))
+        instrument = " ".join(x for x in (instrument, tel) if x)
     band = normalize_band(name, instrument) if name else None
     if band is None:
         return None, f"unknown band {name!r}"
@@ -238,7 +264,7 @@ def table_rows(
     dates = _Dates(tp, discovery_mjd)
     for i, row in enumerate(rows):
         ref = _cell(row, tp.get("reference_column"))
-        if ref and not _THIS_WORK.match(ref):
+        if ref and not _THIS_WORK.search(ref):
             report.rows_skipped["literature row"] += len(tp["measurements"])
             continue
         obj = (
@@ -276,7 +302,8 @@ def table_rows(
             if key is None:
                 report.rows_skipped[alias] += 1
                 continue
-            raw_units, scale, system = _unit(spec)
+            lin_spec, value, err = _linear(m, spec)
+            raw_units, scale, system = _unit(lin_spec)
             is_mag = raw_units == "mag"
             if is_mag:
                 band = normalize_band(alias["filter_name"], hint) or ""
@@ -292,8 +319,8 @@ def table_rows(
                 filter_key=key,
                 filter_alias=alias,
                 mjd=mjd,
-                raw=m.value * scale,
-                raw_err=(m.err or 0.0) * scale,
+                raw=value * scale,
+                raw_err=(err or 0.0) * scale,
                 raw_units=raw_units,
                 upperlimit=bool(upper or m.upperlimit),
                 telescope=tel or None,
@@ -381,6 +408,23 @@ def _dataset_provenance(t: Table, tp: dict, rows: list[Row]) -> list[dict]:
         )
     if any(r.raw_units in ("mag(AB)", "vega") for r in rows):
         prov += _mag_system_provenance(tp, where)
+    log_cols = [
+        m["value_column"]
+        for m in tp["measurements"]
+        if _LOG_UNIT.match(m.get("unit") or "")
+    ]
+    if log_cols:
+        prov.append(
+            {
+                "field": "raw",
+                "status": "derived",
+                "source": where,
+                "method": f"column(s) {', '.join(map(str, log_cols))} give log10 values; "
+                "stored as 10**value, with raw_err half the linear interval "
+                "10**(value+upper) - 10**(value-lower)",
+                "extractor": EXTRACTOR,
+            }
+        )
     limit_cols = [
         m["value_column"] for m in tp["measurements"] if m.get("all_upper_limits")
     ]
@@ -506,8 +550,11 @@ def build_documents(
         for obj, rs in by_obj.items():
             per_obj[obj].append((t, tp, rs))
 
-    for name in objects:
-        per_obj.setdefault(name, [])
+    for name, meta in objects.items():
+        # an object listed in the plan but named differently in the tables is the
+        # same object, not a second one without photometry
+        if not any(_match_object(row_obj, {name: meta}) for row_obj in per_obj):
+            per_obj.setdefault(name, [])
 
     docs = []
     for obj, chunks in per_obj.items():
@@ -525,12 +572,22 @@ def build_documents(
     return docs, report
 
 
-def _match_object(name: str, objects: dict) -> dict | None:
+_DESIGNATION = re.compile(r"j\d{4}[\d.]*[+-]\d{2,}[\d.]*")
+
+
+def _name_keys(name: str) -> set[str]:
+    """A name, normalized, plus its J2000 designation ('VAST J0111-02' ~ 'J0111-02')"""
     n = re.sub(r"[\s_]", "", name).lower()
+    d = _DESIGNATION.search(n)
+    return {n} | ({d.group(0)} if d and len(d.group(0)) >= 10 else set())
+
+
+def _match_object(name: str, objects: dict) -> dict | None:
+    keys = _name_keys(name)
     for k, v in objects.items():
-        names = [k] + v.get("aliases", [])
-        if any(re.sub(r"[\s_]", "", x).lower() == n for x in names):
-            return v
+        for x in [k] + (v.get("aliases") or []):
+            if keys & _name_keys(x):
+                return v
     return None
 
 
@@ -593,6 +650,14 @@ def _document(obj, meta, chunks, bibcode, resolve, first_author):
             }
         )
     if not coords:
+        coord = _coord_from_designation(names, bibcode)
+        if coord:
+            coords.append(coord)
+            problems.append(
+                f"position taken from the designation in the name "
+                f"({coord['provenance'][0]['method'].split(chr(39))[1]}); check it"
+            )
+    if not coords:
         return None, problems + [
             "no coordinates: name not resolved, none usable in the paper"
         ]
@@ -630,6 +695,43 @@ def _document(obj, meta, chunks, bibcode, resolve, first_author):
     for r in sorted(refs - {bibcode}):
         doc["reference_alias"].append({"name": r, "human_readable_name": r})
     return doc, problems
+
+
+_JNAME = re.compile(
+    r"J(\d{2})(\d{2})(\d{2}(?:\.\d+)?)\s*([+-−])(\d{2})(\d{2})(\d{2}(?:\.\d+)?)"
+)
+
+
+def _coord_from_designation(names: list[str], bibcode: str) -> dict | None:
+    """A J2000 position from a name like 'eRASSt J234402.9-352640' (last resort)"""
+    for name in names:
+        m = _JNAME.search(name or "")
+        if not m:
+            continue
+        h, mi, se, sign, d, dm, ds = m.groups()
+        sc = _parse_coord(
+            f"{h}:{mi}:{se}", f"{'-' if sign != '+' else '+'}{d}:{dm}:{ds}"
+        )
+        return {
+            "ra": float(sc.ra.deg),
+            "dec": float(sc.dec.deg),
+            "ra_units": "deg",
+            "dec_units": "deg",
+            "reference": [bibcode],
+            "coordinate_type": "equatorial",
+            "default": True,
+            "provenance": [
+                {
+                    "field": "ra",
+                    "status": "derived",
+                    "source": "object name",
+                    "method": f"J2000 position encoded in the designation '{name}'; "
+                    "designations are truncated, so it is good to about an arcsecond",
+                    "extractor": EXTRACTOR,
+                }
+            ],
+        }
+    return None
 
 
 def _parse_coord(ra, dec) -> SkyCoord:

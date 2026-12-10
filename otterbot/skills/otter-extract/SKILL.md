@@ -60,7 +60,8 @@ new in this paper**. Set `use: false`, with a reason, for:
   `energy_band_kev`.
 - `unit`: an astropy unit string (`mJy`, `uJy`, `erg / (s cm2)`, `ct / s`) or
   `mag`. If the header carries a power of ten ("Flux (10^-14 erg s^-1 cm^-2)"),
-  set `unit_scale` (1e-14).
+  set `unit_scale` (1e-14). If a column gives log10 values ("log F_X (erg cm^-2 s^-1)"),
+  write the unit as `dex(erg / (s cm2))`; code converts them to linear values.
 - Magnitude system: every measurement gets `mag_system`, `AB` or `Vega`. Flux
   columns give `AB`, which is ignored, and leave the other three `mag_system*`
   fields null. Every magnitude column also gets a `mag_system_basis`:

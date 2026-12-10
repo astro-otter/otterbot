@@ -224,3 +224,97 @@ def test_radio_correction_flags_default_false(tmp_path):
         "corr_k",
         "corr_s",
     ]
+
+
+def test_survey_prefix_does_not_split_an_object(tmp_path):
+    paper = _paper(tmp_path, PAIRED)
+    plan, t = _paired_plan(paper)
+    for o in plan["objects"]:
+        o["name"] = "VAST " + o["name"] + "48.1-025539"
+    paper.tables[0].rows[0][0] = "J011148.1-025539"
+    paper.tables[0].rows[1][0] = "J093634.7-054755"
+    plan["objects"][1]["name"] = "VAST J093634.7-054755"
+    docs, _ = build_documents(paper.tables, plan, "2099ApJ...1....1X", _resolve)
+    # one document per object; before, "VAST J0936..." from the plan and
+    # "J0936..." from the table were two
+    assert len(docs) == 2
+    j0936 = [d for d in docs if "093634" in d["name"]["default_name"]]
+    assert len(j0936) == 1 and j0936[0].get("photometry")
+
+
+@pytest.mark.parametrize(
+    "cell, new",
+    [
+        ("This work", True),
+        ("ATLAS (This work)", True),
+        (", re-reduced in this work", True),
+        ("TW", True),
+        ("PS", False),
+        ("P48 (TNS)", False),
+        ("Smith et al. 2020", False),
+        ("networks", False),
+    ],
+)
+def test_this_work_sources(cell, new):
+    from otterbot.build import _THIS_WORK
+
+    assert bool(_THIS_WORK.search(cell)) is new
+
+
+def test_position_from_designation_when_nothing_else(tmp_path):
+    from otterbot.build import _coord_from_designation
+
+    c = _coord_from_designation(
+        ["J2344", "eRASSt J234402.9-352640"], "2024MNRAS.528.7123G"
+    )
+    assert abs(c["ra"] - 356.01208) < 1e-4 and abs(c["dec"] + 35.44444) < 1e-4
+    assert c["provenance"][0]["status"] == "derived"
+    assert _coord_from_designation(["CNSS J0019+00", "AT2019dsg"], "x") is None
+
+    paper = _paper(tmp_path, PAIRED)
+    plan, t = _paired_plan(paper)
+    plan["objects"][1]["aliases"] = ["VAST J093634.7-054755"]
+    docs, report = build_documents(
+        paper.tables, plan, "2099ApJ...1....1X", lambda n: None
+    )
+    assert [d["name"]["default_name"] for d in docs] == ["J0936"]
+    assert any("designation" in w for w in report.needs_human)
+
+
+def test_log_values_become_linear(tmp_path):
+    tex = r"""
+\documentclass{aastex631}
+\begin{document}
+\begin{deluxetable}{lcc}
+\tablecaption{XMM-Newton observations}
+\tablehead{\colhead{Source} & \colhead{MJD} & \colhead{log F_X}}
+\startdata
+\multirow{2}*{AT2018zr} & 58220 & $-13.5^{+0.1}_{-0.1}$ \\
+ & 58241 & $<-14$ \\
+\enddata
+\end{deluxetable}
+\end{document}
+"""
+    paper = _paper(tmp_path, tex)
+    assert paper.tables[0].rows[0][0] == "AT2018zr"
+    plan, t = _paired_plan(paper)
+    plan["objects"] = []
+    t.update(
+        object_column=0,
+        date_column=1,
+        measurements=[
+            _radio(2, None)
+            | {
+                "obs_type": "xray",
+                "energy_band_kev": [0.3, 10.0],
+                "unit": "dex(erg / (s cm2))",
+            }
+        ],
+    )
+    docs, report = build_documents(paper.tables, plan, "2099ApJ...1....1X", _resolve)
+    ds = docs[0]["photometry"][0]
+    assert ds["raw"][0] == pytest.approx(10**-13.5)
+    assert ds["raw_err"][0] == pytest.approx((10**-13.4 - 10**-13.6) / 2)
+    assert ds["raw"][1] == pytest.approx(1e-14) and ds["upperlimit"][1] is True
+    assert ds["raw_units"][0] == "erg / (s cm2)"
+    assert any("log10" in p.get("method", "") for p in ds["provenance"])
