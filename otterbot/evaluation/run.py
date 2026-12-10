@@ -79,9 +79,11 @@ def run_eval(
             log.warning("%s: no LaTeX source", cid)
             continue
         if triage_model is not None:
-            triage_out[cid] = triage(triage_model, p.title, p.abstract, tex.tables)
+            triage_out[cid] = triage(triage_model, p.title, tex.abstract, tex.tables)
         else:
-            triage_out[cid] = triage_rules(p.title, p.abstract, tex.tables)
+            triage_out[cid] = triage_rules(
+                p.title, tex.abstract or p.abstract, tex.tables
+            )
         if cid not in positives:
             continue
 

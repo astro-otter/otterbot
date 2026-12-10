@@ -130,3 +130,31 @@ def test_user_agent_carries_the_contact_address(monkeypatch):
     assert "mailto" not in Settings().user_agent
     monkeypatch.setenv("OTTERBOT_CONTACT_EMAIL", "ops@example.org")
     assert Settings().user_agent.endswith("; mailto:ops@example.org)")
+
+
+def test_claude_triage_gets_the_source_abstract_not_the_ads_one(tmp_path):
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "ms.tex").write_text(
+        TEX.replace(
+            "\\begin{document}",
+            "\\begin{document}\n\\begin{abstract}From the arXiv source.\\end{abstract}",
+            1,
+        )
+    )
+    asked = []
+
+    class Model:
+        def ask(self, system, user, schema, max_tokens):
+            asked.append(user)
+            return {}
+
+    paper = Paper(
+        bibcode="b",
+        arxiv_id="9905.00003",
+        title="T",
+        abstract="From ADS.",
+        refereed=True,
+    )
+    pipeline._process_source(paper, src, _resolve, None, Model())
+    assert "From the arXiv source." in asked[0] and "From ADS." not in asked[0]

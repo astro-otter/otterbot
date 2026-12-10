@@ -65,6 +65,7 @@ class Paper:
     text: str  # cleaned body text, one source line per line
     tables: list[Table] = field(default_factory=list)
     main_file: str = ""
+    abstract: str = ""  # from the source, so triage needs no ADS abstract
 
 
 # ---------------------------------------------------------------------------
@@ -543,6 +544,25 @@ def body_text(lines: list[tuple[str, int, str]], macros: dict) -> str:
     return "\n".join(out)
 
 
+def find_abstract(src: str, macros: dict) -> str:
+    """The abstract environment, or A&A's \\abstract{..}{..}..., as plain text"""
+    m = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", src, re.S)
+    if m:
+        body = m.group(1)
+    else:
+        # A&A: \abstract{context}{aims}{methods}{results}{conclusions}
+        m = re.search(r"\\abstract(?![a-zA-Z])", src)
+        parts, k = [], m.end() if m else len(src)
+        while (g := re.match(r"\s*\{", src[k:])) and len(parts) < 5:
+            got = _braced(src, k + g.end() - 1)
+            if got is None:
+                break
+            parts.append(got[0])
+            k = got[1]
+        body = " ".join(parts)
+    return re.sub(r"\s+", " ", clean(expand_macros(body, macros))).strip()
+
+
 def read_paper(src_dir: Path) -> Paper | None:
     """The paper's text and tables: LaTeX tables, then machine-readable files"""
     from .datafiles import read_datafiles
@@ -560,4 +580,5 @@ def read_paper(src_dir: Path) -> Paper | None:
         text="\n".join([body_text(lines, macros), *data_text]),
         tables=parse_tables(lines, macros) + data_tables,
         main_file=main.relative_to(src_dir).as_posix(),
+        abstract=find_abstract("\n".join(t for _, _, t in lines), macros),
     )

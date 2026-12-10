@@ -281,3 +281,15 @@ def test_wavelengths_follow_otter_except_wise():
     assert band_wavelength_nm("W2", "Swift") == FILTER_MAP_WAVE["UVW2"]
     assert band_wavelength_nm("I") == FILTER_MAP_WAVE["I"]
     assert band_wavelength_nm("W2", "WISE") > 4000  # WISE W2, not OTTER's UVW2
+
+
+def test_find_abstract_aastex_and_aanda():
+    from otterbot.latex import find_abstract
+
+    aastex = "\\begin{abstract}\nWe present \\at\\ radio\n data.\n\\end{abstract}"
+    assert (
+        find_abstract(aastex, {"at": "AT2099abc"}) == "We present AT2099abc radio data."
+    )
+    aanda = "\\abstract\n {}\n {Aims here.}\n {Methods {nested}.}\n\\keywords{x}"
+    assert find_abstract(aanda, {}) == "Aims here. Methods nested."
+    assert find_abstract("no abstract here", {}) == ""

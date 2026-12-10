@@ -76,9 +76,9 @@ def _process_source(paper, src, resolve, extract_model, triage_model) -> PaperRe
         return PaperResult("no_machine_data", warnings=["no LaTeX source"])
 
     if triage_model is not None:
-        t = triage(triage_model, paper.title, paper.abstract, tex.tables)
+        t = triage(triage_model, paper.title, tex.abstract, tex.tables)
     else:
-        t = triage_rules(paper.title, paper.abstract, tex.tables)
+        t = triage_rules(paper.title, tex.abstract or paper.abstract, tex.tables)
     if not in_scope(t):
         return PaperResult("rejected_triage", triage=t)
     if not tex.tables:
