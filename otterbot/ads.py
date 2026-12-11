@@ -1,6 +1,9 @@
 """
 NASA ADS: discovery of newly refereed transient papers, and bibcode / arXiv /
 refereed-status / data-link lookups.
+
+otter-web looks papers up for its paper requests with its own copy of _paper and
+the ADS query (otter_web/paper_requests.py); keep the two aligned.
 """
 
 from __future__ import annotations
@@ -116,6 +119,7 @@ class ADS:
             chunk = arxiv_ids[i : i + 50]
             q = " OR ".join(f'identifier:"arXiv:{a}"' for a in chunk)
             for p in self.search(q):
-                if p.arxiv_id:
+                # keep the refereed record if ADS returns the preprint too
+                if p.arxiv_id and (p.arxiv_id not in out or p.refereed):
                     out[p.arxiv_id] = p
         return out
