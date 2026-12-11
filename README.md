@@ -126,8 +126,9 @@ containers.
    The image installs `otter` from its `dev` branch (`--build-arg OTTER_REF=...`
    to change it). Its entry point is `python -m otterbot`, and its default
    command is `run`.
-2. In ArangoDB, create the `otterbot_ledger` collection and give the vetting
-   user read/write access to it.
+2. Nothing to create in ArangoDB: the `otterbot_ledger` collection is created
+   on the first run. The vetting user needs read/write on the `otter` database,
+   which otterdb's `init-db.js` grants.
 3. In the chart's `values.yaml`, set `secret.anthropic_api_key` and the
    `secret.tns_*` keys (and `otterbot.anthropicWorkspaceId` if the API key is
    not scoped to a workspace), then set `otterbot.enabled: true`. `otterbot.schedule`

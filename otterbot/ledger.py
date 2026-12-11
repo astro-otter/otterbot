@@ -109,6 +109,10 @@ class ArangoLedger(Ledger):
     """Ledger in an ArangoDB collection of the OTTER database (pyArango)"""
 
     def __init__(self, db, collection: str = "otterbot_ledger"):
+        # created on the first run (the vetting user has read/write on the
+        # otter database), so a fresh deployment needs no manual step
+        if not db.hasCollection(collection):
+            db.createCollection(name=collection)
         self.coll = db[collection]
 
     def _get(self, key):
