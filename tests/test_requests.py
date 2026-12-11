@@ -132,6 +132,121 @@ def test_requests_to_run(tmp_path):
     assert [e["_key"] for e in led.requests_to_run()] == ["9905.00004", "9905.00001"]
 
 
+# --- the requests command -------------------------------------------------------
+
+
+def test_an_approved_request_is_processed_and_uploaded(tmp_path, source):
+    led = _ledger(tmp_path, _entry("9905.00001", "request_approved"))
+    uploaded = []
+    out = _run(
+        tmp_path,
+        led,
+        FakeADS([TDE]),
+        upload=lambda d: uploaded.append(d) or f"key{len(uploaded)}",
+    )
+    assert out["ledger"] == {"uploaded": 1}
+    e = led.get("9905.00001")
+    assert e["vetting_keys"] == ["key1"]
+    assert e["request"]["decided_by"] == "admin"
+    assert [h["status"] for h in e["history"]][-2:] == ["candidate", "uploaded"]
+
+    # done: the next run has nothing to do and does not ask ADS
+    ads = FakeADS([TDE])
+    _run(tmp_path, led, ads, upload=lambda d: "x")
+    assert ads.asked == []
+
+
+def test_nothing_to_do_without_approved_requests(tmp_path):
+    led = _ledger(tmp_path, _entry("9905.00001", "requested"))
+    ads = FakeADS([TDE])
+    out = _run(tmp_path, led, ads)
+    assert ads.asked == [] and out["ledger"] == {"requested": 1}
+
+
+def test_a_paper_ads_does_not_know_fails(tmp_path):
+    led = _ledger(tmp_path, _entry("9905.00001", "request_approved"))
+    _run(tmp_path, led, FakeADS([]))
+    e = led.get("9905.00001")
+    assert e["status"] == "failed" and "no record" in e["error"]
+
+
+def test_a_failing_request_is_run_only_once(tmp_path, monkeypatch):
+    calls = []
+
+    def boom(*a):
+        calls.append(1)
+        raise OSError("arXiv down")
+
+    monkeypatch.setattr(pipeline, "fetch_paper", boom)
+    led = _ledger(tmp_path, _entry("9905.00001", "request_approved"))
+    for _ in range(3):
+        _run(tmp_path, led, FakeADS([TDE]))
+    assert len(calls) == 1
+    e = led.get("9905.00001")
+    assert e["status"] == "failed" and e["error"] == "OSError: arXiv down"
+    assert "boom" in e["traceback"]
+
+
+def test_a_request_that_runs_out_of_budget_fails(tmp_path, monkeypatch):
+    def broke(*a):
+        raise pipeline.BudgetExceeded("run token budget of 100 used (120)")
+
+    monkeypatch.setattr(pipeline, "fetch_paper", broke)
+    led = _ledger(
+        tmp_path,
+        _entry("9905.00001", "request_approved", created="2099-01-01T00:00:00+00:00"),
+        _entry("9905.00002", "request_approved", created="2099-01-02T00:00:00+00:00"),
+    )
+    other = Paper(**{**vars(TDE), "arxiv_id": "9905.00002"})
+    _run(tmp_path, led, FakeADS([TDE, other]))
+    e = led.get("9905.00001")
+    assert e["error"] == "BudgetExceeded: run token budget of 100 used (120)"
+    assert e["status"] == "failed" and "broke" in e["traceback"]
+    # the run stopped there: the next request waits for the next run
+    assert led.get("9905.00002")["status"] == "request_approved"
+    assert [e["_key"] for e in led.requests_to_run()] == ["9905.00002"]
+
+
+def test_old_style_arxiv_ids_are_looked_up_as_written(tmp_path, source):
+    e = _entry("astro-ph_0601001", "request_approved")
+    e["arxiv_id"] = "astro-ph_0601001"
+    e["request"]["paper"]["arxiv_id"] = "astro-ph/0601001"
+    led = _ledger(tmp_path, e)
+    old = Paper(**{**vars(TDE), "arxiv_id": "astro-ph/0601001"})
+    ads = FakeADS([old])
+    _run(tmp_path, led, ads, upload=lambda d: "k")
+    assert ads.asked == [["astro-ph/0601001"]]
+    assert led.get("astro-ph/0601001")["status"] == "uploaded"
+
+
+def test_the_weekly_run_processes_requested_and_declined_papers(tmp_path, source):
+    led = _ledger(
+        tmp_path,
+        _entry("9905.00001", "requested"),
+        _entry("9905.00002", "request_declined", history=["requested"]),
+    )
+    other = Paper(**{**vars(TDE), "arxiv_id": "9905.00002"})
+    pipeline.run(
+        Settings(work_dir=tmp_path / "work"),
+        FakeADS([], discovered=[TDE, other]),
+        led,
+        _resolve,
+        datetime.date(2099, 1, 1),
+        upload=lambda d: "k",
+    )
+    for i in ("9905.00001", "9905.00002"):
+        e = led.get(i)
+        assert e["status"] == "uploaded" and e["request"]["submitted_text"]
+
+
+def test_cli_requests_exits_early_with_nothing_to_do(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("OTTERBOT_WORK_DIR", str(tmp_path))
+    monkeypatch.delenv("ADS_DEV_KEY", raising=False)
+    monkeypatch.setattr(cli, "_models", lambda *a: pytest.fail("no models needed"))
+    cli.main(["requests", "--no-upload"])
+    assert json.loads(capsys.readouterr().out) == {"requests": 0}
+
+
 # --- ADS ----------------------------------------------------------------------
 
 

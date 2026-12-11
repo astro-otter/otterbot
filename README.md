@@ -45,6 +45,11 @@ Statuses in the ledger: `candidate`, `rejected_triage`, `no_machine_data`,
 `failed`. Warnings for the vetter (unverified quotes, unresolved names, rows
 skipped) are kept on the ledger entry.
 
+Papers requested on the OTTER website add three statuses, which otter-web
+writes: `requested` (waiting for an admin), `request_declined` and
+`request_approved`. The weekly `run` still processes such a paper if discovery
+finds it.
+
 ## Install
 
 ```bash
@@ -93,6 +98,18 @@ Options:
 
 `run` prints the ledger summary and token usage at the end. It can be repeated
 at any time: papers already in the ledger are skipped.
+
+Process the paper requests an admin approved on the OTTER website:
+
+```bash
+python -m otterbot requests
+```
+
+It takes the same options as `run` except `--since` and `--until`, and exits
+without connecting to Claude when no request is waiting. Each request runs
+once: one that fails (an error, or the token budget running out) stays
+`failed`, since running it again would fail the same way. It is meant to run every 4 hours, except on the weekly
+`run`'s day.
 
 Evaluate against the hand-curated papers in `eval/`:
 
