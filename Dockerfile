@@ -5,8 +5,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends git \
     && rm -rf /var/lib/apt/lists/*
 
 # The provenance schema field is on otter dev; not yet on main or in a PyPI release.
-ARG OTTER_REF=dev
-RUN pip install --no-cache-dir "astro-otter @ git+https://github.com/astro-otter/otter@${OTTER_REF}"
+RUN pip install --no-cache-dir "astro-otter @ git+https://github.com/astro-otter/otter"
 
 WORKDIR /opt/otterbot
 COPY pyproject.toml README.md ./
