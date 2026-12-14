@@ -2,11 +2,16 @@
 otterbot command line.
 
   python -m otterbot run [--since YYYY-MM-DD] [--no-upload] [--no-model]
+  python -m otterbot requests [--no-upload] [--no-model]
   python -m otterbot eval --out runs/NAME [--no-model] [--case ID ...]
 
 The schedule is not in the code: the CronJob (or cron) decides how often `run`
 happens, and `run` looks back OTTERBOT_LOOKBACK_DAYS (default 8) unless --since
 is given, so a missed week is caught up by passing --since.
+
+`requests` runs the papers visitors requested on the OTTER website and an admin
+approved. It is meant to run every 4 hours, but not on the day of the weekly
+`run`, and exits early, without connecting to Claude, when there are none.
 """
 
 from __future__ import annotations
@@ -58,22 +63,24 @@ def _resolver(settings: Settings, use_otter: bool = True):
     return Resolver(db, tns if tns.available else None)
 
 
-def cmd_run(args, settings: Settings):
-    from .ads import ADS
+def _ledger_and_upload(args, settings: Settings):
     from .ledger import ArangoLedger, FileLedger
-    from .pipeline import run
 
     if args.no_upload:
-        ledger = FileLedger(settings.work_dir / "ledger.json")
-        upload = None
-    else:
-        from .upload import VettingUploader
+        return FileLedger(settings.work_dir / "ledger.json"), None
+    from .upload import VettingUploader
 
-        upload = VettingUploader(
-            settings.otter_url, settings.otter_username, settings.otter_password
-        )
-        ledger = ArangoLedger(upload.db, settings.ledger_collection)
+    upload = VettingUploader(
+        settings.otter_url, settings.otter_username, settings.otter_password
+    )
+    return ArangoLedger(upload.db, settings.ledger_collection), upload
 
+
+def cmd_run(args, settings: Settings):
+    from .ads import ADS
+    from .pipeline import run
+
+    ledger, upload = _ledger_and_upload(args, settings)
     since = args.since or (
         datetime.date.today() - datetime.timedelta(days=settings.lookback_days)
     )
@@ -85,6 +92,29 @@ def cmd_run(args, settings: Settings):
         _resolver(settings),
         since,
         args.until,
+        extract,
+        triage,
+        upload,
+        args.limit,
+        upload.discard if upload is not None else None,
+    )
+    print(json.dumps(summary, indent=1))
+
+
+def cmd_requests(args, settings: Settings):
+    from .ads import ADS
+    from .pipeline import run_requests
+
+    ledger, upload = _ledger_and_upload(args, settings)
+    if not ledger.requests_to_run():
+        print(json.dumps({"requests": 0}))
+        return
+    extract, triage = _models(settings, not args.no_model)
+    summary = run_requests(
+        settings,
+        ADS(settings.ads_token),
+        ledger,
+        _resolver(settings),
         extract,
         triage,
         upload,
@@ -133,6 +163,15 @@ def main(argv=None):
     )
     r.add_argument("--limit", type=int, help="process at most this many papers")
 
+    q = sub.add_parser("requests", help="run approved paper requests from the website")
+    q.add_argument(
+        "--no-upload",
+        action="store_true",
+        help="use the file ledger under the work dir and upload nothing",
+    )
+    q.add_argument("--no-model", action="store_true")
+    q.add_argument("--limit", type=int, help="process at most this many requests")
+
     e = sub.add_parser("eval", help="predict the evaluation cases")
     e.add_argument("--out", required=True)
     e.add_argument("--cases", default="eval/cases.yaml")
@@ -147,7 +186,8 @@ def main(argv=None):
     args = p.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
     settings = Settings()
-    {"run": cmd_run, "eval": cmd_eval}[args.cmd](args, settings)
+    commands = {"run": cmd_run, "requests": cmd_requests, "eval": cmd_eval}
+    commands[args.cmd](args, settings)
 
 
 if __name__ == "__main__":

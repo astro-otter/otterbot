@@ -506,3 +506,18 @@ def test_ordered_text_without_sections():
 
     text, omitted = ordered_text(Paper(text="a.txt:1: note"))
     assert "a.txt:1: note" in text and not omitted
+
+
+def test_arango_ledger_creates_its_collection():
+    from otterbot.ledger import ArangoLedger
+
+    class FakeDB(dict):
+        def hasCollection(self, name):
+            return name in self
+
+        def createCollection(self, name):
+            self[name] = object()
+
+    db = FakeDB()
+    ArangoLedger(db, "otterbot_ledger")
+    assert "otterbot_ledger" in db

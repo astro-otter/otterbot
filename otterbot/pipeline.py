@@ -146,54 +146,143 @@ def run(
         todo = todo[:limit]
 
     for p in todo:
-        key = p.arxiv_id
-        earlier = (ledger.get(key) or {}).get("vetting_keys") or []
-        ledger.upsert(
-            key, status="candidate", bibcode=p.bibcode, title=p.title, refereed=True
-        )
-        try:
-            res = process_paper(p, settings, resolve, extract_model, triage_model)
-        except BudgetExceeded as e:
-            log.warning("stopping: %s", e)
+        if not run_paper(
+            p, settings, ledger, resolve, extract_model, triage_model, upload, discard
+        ):
             break
-        except Exception as e:
-            log.exception("failed on %s", key)
-            ledger.upsert(
-                key,
-                status="failed",
-                error=f"{type(e).__name__}: {e}",
-                traceback=traceback.format_exc(limit=5),
-            )
-            continue
+    return _summary(ledger, extract_model, triage_model)
 
-        out_dir = Path(settings.work_dir) / "out" / key.replace("/", "_")
-        if res.docs:
-            write_docs(out_dir, res.docs, res.quotes)
-        status, uploaded = res.status, []
-        if status == "extracted" and upload is not None:
-            uploaded = [upload(d) for d in res.docs]
-            status = "uploaded"
-        ledger.upsert(
-            key,
-            status=status,
-            triage=res.triage,
-            warnings=res.warnings,
-            quotes=res.quotes,
-            n_documents=len(res.docs),
-            n_rows=res.rows,
-            text_chars=res.text_chars,
-            vetting_keys=uploaded,
-            extractor="model" if extract_model else "heuristic",
-        )
-        stale = [k for k in earlier if k not in uploaded]
-        if stale and discard is not None:
-            try:
-                gone = discard(stale)
-                log.info("%s: removed superseded vetting documents %s", key, gone)
-            except Exception as e:  # an old document left behind is not fatal
-                log.warning("%s: could not remove %s from vetting: %s", key, stale, e)
-        log.info("%s %s: %s (%d rows)", key, p.bibcode, status, res.rows)
 
+def request_arxiv_id(entry: dict) -> str:
+    """The arXiv id of a requested paper (the ledger key has "_" for "/")"""
+    paper = (entry.get("request") or {}).get("paper") or {}
+    return paper.get("arxiv_id") or entry.get("arxiv_id") or entry["_key"]
+
+
+def run_requests(
+    settings,
+    ads,
+    ledger,
+    resolve,
+    extract_model=None,
+    triage_model=None,
+    upload=None,
+    limit: int | None = None,
+    discard=None,
+) -> dict:
+    """
+    Process the papers visitors requested on the OTTER website and an admin
+    approved, like run() does for discovered papers. Each request runs once;
+    one that fails, or runs out of the token budget, is left as failed.
+    """
+    entries = ledger.requests_to_run()
+    log.info("%d paper requests to run", len(entries))
+    if limit is not None:
+        entries = entries[:limit]
+    if entries:
+        found = ads.by_arxiv([request_arxiv_id(e) for e in entries])
+        # (an ADS outage stops the run here, before any request is touched)
+        for e in entries:
+            arxiv_id = request_arxiv_id(e)
+            p = found.get(arxiv_id)
+            if p is None:
+                ledger.upsert(
+                    arxiv_id,
+                    status="failed",
+                    error=f"ADS has no record for arXiv:{arxiv_id}",
+                )
+                continue
+            if not run_paper(
+                p,
+                settings,
+                ledger,
+                resolve,
+                extract_model,
+                triage_model,
+                upload,
+                discard,
+                refereed=p.refereed,
+                fail_on_budget=True,
+            ):
+                break  # the rest wait for the next run
+    return _summary(ledger, extract_model, triage_model)
+
+
+def run_paper(
+    p,
+    settings,
+    ledger,
+    resolve,
+    extract_model=None,
+    triage_model=None,
+    upload=None,
+    discard=None,
+    refereed: bool = True,
+    fail_on_budget: bool = False,
+) -> bool:
+    """
+    Process one paper (an ads.Paper) and record it; False if the run must stop.
+    A paper that runs out of the token budget stays a candidate for the next
+    weekly run, or with fail_on_budget is recorded as failed, like any error.
+    """
+    key = p.arxiv_id
+    earlier = (ledger.get(key) or {}).get("vetting_keys") or []
+    ledger.upsert(
+        key, status="candidate", bibcode=p.bibcode, title=p.title, refereed=refereed
+    )
+    try:
+        res = process_paper(p, settings, resolve, extract_model, triage_model)
+    except BudgetExceeded as e:
+        log.warning("stopping: %s", e)
+        if fail_on_budget:
+            _record_failure(ledger, key, e)
+        return False
+    except Exception as e:
+        log.exception("failed on %s", key)
+        _record_failure(ledger, key, e)
+        return True
+
+    out_dir = Path(settings.work_dir) / "out" / key.replace("/", "_")
+    if res.docs:
+        write_docs(out_dir, res.docs, res.quotes)
+    status, uploaded = res.status, []
+    if status == "extracted" and upload is not None:
+        uploaded = [upload(d) for d in res.docs]
+        status = "uploaded"
+    ledger.upsert(
+        key,
+        status=status,
+        triage=res.triage,
+        warnings=res.warnings,
+        quotes=res.quotes,
+        n_documents=len(res.docs),
+        n_rows=res.rows,
+        text_chars=res.text_chars,
+        vetting_keys=uploaded,
+        extractor="model" if extract_model else "heuristic",
+    )
+    stale = [k for k in earlier if k not in uploaded]
+    if stale and discard is not None:
+        try:
+            gone = discard(stale)
+            log.info("%s: removed superseded vetting documents %s", key, gone)
+        except Exception as e:  # an old document left behind is not fatal
+            log.warning("%s: could not remove %s from vetting: %s", key, stale, e)
+    log.info("%s %s: %s (%d rows)", key, p.bibcode, status, res.rows)
+    return True
+
+
+def _record_failure(ledger, key: str, e: Exception):
+    """Mark the paper failed, with why: the error and where it happened"""
+    ledger.upsert(
+        key,
+        status="failed",
+        error=f"{type(e).__name__}: {e}",
+        traceback=traceback.format_exc(limit=5),
+    )
+
+
+def _summary(ledger, extract_model, triage_model) -> dict:
     usage = {}
     for name, m in (("extract", extract_model), ("triage", triage_model)):
         if m is not None:
